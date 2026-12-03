@@ -161,8 +161,6 @@ export async function sendToLLM(promptContext: string, content: string, promptVa
 			};
 			headers = {
 				...headers,
-				'HTTP-Referer': 'https://obsidian.md/',
-				'X-Title': 'Obsidian Web Clipper',
 				'Authorization': `Bearer ${provider.apiKey}`
 			};
 		} else if (provider.name.toLowerCase().includes('ollama')) {
@@ -190,10 +188,13 @@ export async function sendToLLM(promptContext: string, content: string, promptVa
 				],
 				stream: false
 			};
+			// OpenRouter attribution headers; other APIs may reject them in CORS preflight
+			const attributionHeaders: Record<string, string> = provider.baseUrl.includes('openrouter.ai')
+				? { 'HTTP-Referer': 'https://obsidian.md/', 'X-Title': 'Obsidian Web Clipper' }
+				: {};
 			headers = {
 				...headers,
-				'HTTP-Referer': 'https://obsidian.md/',
-				'X-Title': 'Obsidian Web Clipper',
+				...attributionHeaders,
 				'Authorization': `Bearer ${provider.apiKey}`
 			};
 		}
