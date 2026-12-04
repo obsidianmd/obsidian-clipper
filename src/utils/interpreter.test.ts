@@ -31,7 +31,7 @@ function makeProvider(baseUrl: string, name = 'Custom') {
 }
 
 function stubFetch() {
-	const fetchMock = vi.fn(async () => new Response(
+	const fetchMock = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => new Response(
 		JSON.stringify({
 			choices: [{ message: { content: '{"prompts_responses":{"prompt_1":"ok"}}' }, finish_reason: 'stop' }],
 		}),
@@ -39,6 +39,12 @@ function stubFetch() {
 	));
 	vi.stubGlobal('fetch', fetchMock);
 	return fetchMock;
+}
+
+function sentHeaders(fetchMock: ReturnType<typeof stubFetch>): Record<string, string> {
+	const call = fetchMock.mock.calls[0];
+	if (!call || !call[1]) throw new Error('fetch was not called with request init');
+	return call[1].headers as Record<string, string>;
 }
 
 async function loadModule() {
@@ -63,7 +69,7 @@ it('does not send OpenRouter attribution headers to custom OpenAI-compatible pro
 
 	await sendToLLM('context', 'content', promptVariables, model as any);
 
-	const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
+	const headers = sentHeaders(fetchMock);
 	expect(headers['Authorization']).toBe('Bearer test-key');
 	expect(headers['X-Title']).toBeUndefined();
 	expect(headers['HTTP-Referer']).toBeUndefined();
@@ -76,7 +82,7 @@ it('sends OpenRouter attribution headers only to OpenRouter', async () => {
 
 	await sendToLLM('context', 'content', promptVariables, model as any);
 
-	const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
+	const headers = sentHeaders(fetchMock);
 	expect(headers['Authorization']).toBe('Bearer test-key');
 	expect(headers['X-Title']).toBe('Obsidian Web Clipper');
 	expect(headers['HTTP-Referer']).toBe('https://obsidian.md/');
