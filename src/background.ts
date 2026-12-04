@@ -120,14 +120,16 @@ if (typeof browser !== 'undefined' && browser.webRequest?.onBeforeSendHeaders) {
 
 let sidePanelOpenWindows: Set<number> = new Set();
 let highlighterModeState: { [tabId: number]: boolean } = {};
+let regionPickerModeState: { [tabId: number]: boolean } = {};
 let readerModeState: { [tabId: number]: boolean } = {};
 let hasHighlights = false;
 let isContextMenuCreating = false;
 let popupPorts: { [tabId: number]: browser.Runtime.Port } = {};
 const contentScriptLoads = new Map<number, { url: string; promise: Promise<void> }>();
-// Highlighter mode changes wait on lazy injection, so run them one at a time
-// per tab. Otherwise two quick toggles both read the same starting state.
+// Highlighter and region picker mode changes wait on lazy injection, so run
+// them one at a time per tab. Otherwise two quick toggles both read the same starting state.
 const highlighterModeQueues = new Map<number, Promise<unknown>>();
+const regionPickerModeQueues = new Map<number, Promise<unknown>>();
 
 function queueHighlighterModeChange<T>(tabId: number, change: () => Promise<T>): Promise<T> {
 	const previous = highlighterModeQueues.get(tabId) ?? Promise.resolve();
@@ -141,12 +143,28 @@ function queueHighlighterModeChange<T>(tabId: number, change: () => Promise<T>):
 	return next;
 }
 
+function queueRegionPickerModeChange<T>(tabId: number, change: () => Promise<T>): Promise<T> {
+	const previous = regionPickerModeQueues.get(tabId) ?? Promise.resolve();
+	const next = previous.catch(() => {}).then(change);
+	regionPickerModeQueues.set(tabId, next);
+	next.catch(() => {}).then(() => {
+		if (regionPickerModeQueues.get(tabId) === next) {
+			regionPickerModeQueues.delete(tabId);
+		}
+	});
+	return next;
+}
+
 // A reload can replace the document without changing its URL. Invalidate the
 // old document's pending load as soon as navigation starts so the replacement
 // document can inject independently.
 browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
 	if (changeInfo.status === 'loading') {
 		contentScriptLoads.delete(tabId);
+		if (regionPickerModeState[tabId]) {
+			delete regionPickerModeState[tabId];
+			debouncedUpdateContextMenu(tabId);
+		}
 	}
 });
 
@@ -264,6 +282,10 @@ function getHighlighterModeForTab(tabId: number): boolean {
 	return highlighterModeState[tabId] ?? false;
 }
 
+function getRegionPickerModeForTab(tabId: number): boolean {
+	return regionPickerModeState[tabId] ?? false;
+}
+
 function getReaderModeForTab(tabId: number): boolean {
 	return readerModeState[tabId] ?? false;
 }
@@ -310,6 +332,8 @@ async function initialize() {
 		browser.tabs.onRemoved.addListener((tabId) => {
 			delete highlighterModeState[tabId];
 			highlighterModeQueues.delete(tabId);
+			delete regionPickerModeState[tabId];
+			regionPickerModeQueues.delete(tabId);
 			delete readerModeState[tabId];
 			contentScriptLoads.delete(tabId);
 		});
@@ -407,7 +431,7 @@ browser.runtime.onMessage.addListener((request: unknown) => {
 
 browser.runtime.onMessage.addListener((request: unknown, sender: browser.Runtime.MessageSender, sendResponse: (response?: any) => void): true | undefined => {
 	if (typeof request === 'object' && request !== null) {
-		const typedRequest = request as { action: string; isActive?: boolean; hasHighlights?: boolean; tabId?: number; text?: string; section?: string; readerUrl?: string; url?: string };
+		const typedRequest = request as { action: string; isActive?: boolean; hasHighlights?: boolean; tabId?: number; text?: string; section?: string; readerUrl?: string; url?: string; count?: number };
 
 		if (typedRequest.action === 'loadContentScriptForHighlights') {
 			const tabId = sender.tab?.id;
@@ -513,8 +537,30 @@ browser.runtime.onMessage.addListener((request: unknown, sender: browser.Runtime
 			const tabId = sender.tab.id;
 			if (tabId) {
 				highlighterModeState[tabId] = typedRequest.isActive;
+				if (typedRequest.isActive) {
+					regionPickerModeState[tabId] = false;
+				}
 				sendMessageToPopup(tabId, { action: "updatePopupHighlighterUI", isActive: typedRequest.isActive });
 				debouncedUpdateContextMenu(tabId);
+			}
+		}
+
+		if (typedRequest.action === "regionPickerModeChanged" && sender.tab && typedRequest.isActive !== undefined) {
+			const tabId = sender.tab.id;
+			if (tabId) {
+				regionPickerModeState[tabId] = typedRequest.isActive;
+				if (typedRequest.isActive) {
+					highlighterModeState[tabId] = false;
+				}
+				sendMessageToPopup(tabId, { action: "regionPickerModeChanged", tabId, isActive: typedRequest.isActive });
+				debouncedUpdateContextMenu(tabId);
+			}
+		}
+
+		if (typedRequest.action === "regionSelectionChanged" && sender.tab) {
+			const tabId = sender.tab.id;
+			if (tabId) {
+				sendMessageToPopup(tabId, { action: "regionSelectionChanged", tabId, count: typedRequest.count });
 			}
 		}
 
@@ -550,6 +596,16 @@ browser.runtime.onMessage.addListener((request: unknown, sender: browser.Runtime
 			return true;
 		}
 
+		if (typedRequest.action === "getRegionPickerMode") {
+			const tabId = typedRequest.tabId || sender.tab?.id;
+			if (tabId) {
+				sendResponse({ isActive: getRegionPickerModeForTab(tabId) });
+			} else {
+				sendResponse({ isActive: false });
+			}
+			return true;
+		}
+
 		if (typedRequest.action === "getReaderMode") {
 			const tabId = typedRequest.tabId || sender.tab?.id;
 			if (tabId) {
@@ -564,6 +620,36 @@ browser.runtime.onMessage.addListener((request: unknown, sender: browser.Runtime
 			toggleHighlighterMode(typedRequest.tabId)
 				.then(newMode => sendResponse({ success: true, isActive: newMode }))
 				.catch(error => sendResponse({ success: false, error: error.message }));
+			return true;
+		}
+
+		if (typedRequest.action === "toggleRegionPickerMode" && typedRequest.tabId) {
+			toggleRegionPickerMode(typedRequest.tabId)
+				.then(newMode => sendResponse({ success: true, isActive: newMode }))
+				.catch(error => sendResponse({ success: false, error: error.message }));
+			return true;
+		}
+
+		if (typedRequest.action === "openClipperForRegion" && sender.tab?.id) {
+			const tabId = sender.tab.id;
+			const windowId = sender.tab.windowId;
+			(async () => {
+				const sidePanelAlreadyOpen = windowId ? await isSidePanelOpen(windowId) : false;
+				if (sidePanelAlreadyOpen || isPopupOpen(tabId)) {
+					sendResponse({ success: true, alreadyOpen: true });
+					return;
+				}
+				try {
+					await openPopup();
+					sendResponse({ success: true });
+				} catch {
+					await routeMessageToTab(tabId, { action: "toggle-iframe" });
+					sendResponse({ success: true, fallback: 'embedded' });
+				}
+			})().catch((error: unknown) => {
+				console.error('Error opening clipper for region:', error);
+				sendResponse({ success: false, error: error instanceof Error ? error.message : String(error) });
+			});
 			return true;
 		}
 
@@ -799,6 +885,9 @@ browser.runtime.onMessage.addListener((request: unknown, sender: browser.Runtime
 			typedRequest.action === "ensureContentScriptLoaded" ||
 			typedRequest.action === "getHighlighterMode" ||
 			typedRequest.action === "toggleHighlighterMode" ||
+			typedRequest.action === "getRegionPickerMode" ||
+			typedRequest.action === "toggleRegionPickerMode" ||
+			typedRequest.action === "openClipperForRegion" ||
 			typedRequest.action === "openObsidianUrl") {
 			return true;
 		}
@@ -824,6 +913,9 @@ browser.commands.onCommand.addListener(async (command, tab) => {
 	}
 	if (command === "toggle_highlighter" && tab?.id) {
 		await toggleHighlighterMode(tab.id);
+	}
+	if (command === "toggle_region_picker" && tab?.id) {
+		await toggleRegionPickerMode(tab.id);
 	}
 	if (command === "copy_to_clipboard" && tab?.id) {
 		await sendMessageToContentScript(tab.id, { action: "copyToClipboard" });
@@ -851,6 +943,7 @@ const debouncedUpdateContextMenu = debounce(async (tabId: number) => {
 		}
 
 		const isHighlighterMode = getHighlighterModeForTab(currentTabId);
+		const isRegionPickerMode = getRegionPickerModeForTab(currentTabId);
 		const isReaderMode = getReaderModeForTab(currentTabId);
 
 		const menuItems: {
@@ -877,6 +970,11 @@ const debouncedUpdateContextMenu = debounce(async (tabId: number) => {
 					id: isHighlighterMode ? "exit-highlighter" : "enter-highlighter",
 					title: isHighlighterMode ? getMessage('disableHighlighter') : getMessage('highlighterOn'),
 					contexts: ["page","image", "video", "audio"]
+				},
+				{
+					id: isRegionPickerMode ? "exit-region-picker" : "enter-region-picker",
+					title: isRegionPickerMode ? getMessage('disableRegionPicker') : getMessage('selectRegion'),
+					contexts: ["page", "selection", "image", "video", "audio"]
 				},
 				{
 					id: "highlight-selection",
@@ -921,6 +1019,10 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
 		await setHighlighterMode(tab.id, true);
 	} else if (info.menuItemId === "exit-highlighter" && tab && tab.id) {
 		await setHighlighterMode(tab.id, false);
+	} else if (info.menuItemId === "enter-region-picker" && tab && tab.id) {
+		await setRegionPickerMode(tab.id, true, true);
+	} else if (info.menuItemId === "exit-region-picker" && tab && tab.id) {
+		await setRegionPickerMode(tab.id, false);
 	} else if (info.menuItemId === "highlight-selection" && tab && tab.id) {
 		await highlightSelection(tab.id, info);
 	} else if (info.menuItemId === "highlight-element" && tab && tab.id) {
@@ -1032,6 +1134,61 @@ async function applyHighlighterToggle(tabId: number): Promise<boolean> {
 		return newMode;
 	} catch (error) {
 		console.error('Error toggling highlighter mode:', error);
+		throw error;
+	}
+}
+
+function setRegionPickerMode(tabId: number, activate: boolean, useContextTarget: boolean = false): Promise<void> {
+	return queueRegionPickerModeChange(tabId, () => applyRegionPickerMode(tabId, activate, useContextTarget));
+}
+
+async function applyRegionPickerMode(tabId: number, activate: boolean, useContextTarget: boolean) {
+	try {
+		const tab = await browser.tabs.get(tabId);
+		if (!tab || !tab.url || !isValidUrl(tab.url) || isBlankPage(tab.url)) {
+			return;
+		}
+
+		regionPickerModeState[tabId] = activate;
+		if (activate) {
+			highlighterModeState[tabId] = false;
+		}
+		await sendMessageToContentScript(tabId, {
+			action: "setRegionPickerMode",
+			isActive: activate,
+			useContextTarget
+		});
+		debouncedUpdateContextMenu(tabId);
+		await sendMessageToPopup(tabId, { action: "regionPickerModeChanged", tabId, isActive: activate });
+		browser.runtime.sendMessage({ action: "regionPickerModeChanged", tabId, isActive: activate }).catch(() => {});
+	} catch (error) {
+		console.error('Error setting region picker mode:', error);
+		regionPickerModeState[tabId] = false;
+		debouncedUpdateContextMenu(tabId);
+		await sendMessageToPopup(tabId, { action: "regionPickerModeChanged", tabId, isActive: false });
+		browser.runtime.sendMessage({ action: "regionPickerModeChanged", tabId, isActive: false }).catch(() => {});
+	}
+}
+
+function toggleRegionPickerMode(tabId: number): Promise<boolean> {
+	return queueRegionPickerModeChange(tabId, () => applyRegionPickerToggle(tabId));
+}
+
+async function applyRegionPickerToggle(tabId: number): Promise<boolean> {
+	try {
+		const currentMode = getRegionPickerModeForTab(tabId);
+		const newMode = !currentMode;
+		await sendMessageToContentScript(tabId, { action: "setRegionPickerMode", isActive: newMode });
+		regionPickerModeState[tabId] = newMode;
+		if (newMode) {
+			highlighterModeState[tabId] = false;
+		}
+		debouncedUpdateContextMenu(tabId);
+		await sendMessageToPopup(tabId, { action: "regionPickerModeChanged", tabId, isActive: newMode });
+		browser.runtime.sendMessage({ action: "regionPickerModeChanged", tabId, isActive: newMode }).catch(() => {});
+		return newMode;
+	} catch (error) {
+		console.error('Error toggling region picker mode:', error);
 		throw error;
 	}
 }

@@ -80,6 +80,9 @@
 				"mac": "Alt+Shift+R"
 			},
 			"description": "Toggle reading view"
+		},
+		"toggle_region_picker": {
+			"description": "Select region to clip"
 		}
 	}
 }

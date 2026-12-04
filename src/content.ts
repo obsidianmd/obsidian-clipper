@@ -12,6 +12,8 @@ import { saveFile } from './utils/file-utils';
 import { debugLog } from './utils/debug';
 import { updateSidebarWidth, addResizeHandle, cleanupResizeHandlers } from './utils/iframe-resize';
 import { parseForClip } from './utils/clip-utils';
+import * as regionPicker from './utils/region-picker';
+import { extractRegionsHtml } from './utils/region-extractor';
 
 declare global {
 	interface Window {
@@ -31,8 +33,79 @@ declare global {
 	debugLog('Clipper', 'Initializing content script, generation', myGeneration);
 
 	let isHighlighterMode = false;
+	let lastContextMenuTarget: Element | null = null;
 	const iframeId = 'obsidian-clipper-iframe';
 	const containerId = 'obsidian-clipper-container';
+
+	document.addEventListener('contextmenu', (e: MouseEvent) => {
+		if (window.obsidianClipperGeneration !== myGeneration) return;
+		lastContextMenuTarget = e.target instanceof Element ? e.target : null;
+	}, true);
+
+	function deactivateRegionPickerIfActive() {
+		if (regionPicker.isRegionPickerActive()) {
+			regionPicker.exitRegionPicker({ keepSelection: true, notify: true });
+		}
+	}
+
+	function deactivateHighlighterIfActive() {
+		if (isHighlighterMode || document.body.classList.contains('obsidian-highlighter-active')) {
+			isHighlighterMode = false;
+			highlighter.toggleHighlighterMenu(false);
+		}
+	}
+
+	regionPicker.setRegionPickerCallbacks({
+		onClip: async () => {
+			regionPicker.exitRegionPicker({ keepSelection: true, notify: false });
+			const count = regionPicker.getPickedRegionCount();
+			await browser.runtime.sendMessage({ action: "regionPickerModeChanged", isActive: false }).catch(() => {});
+			await browser.runtime.sendMessage({ action: "regionSelectionChanged", count }).catch(() => {});
+			await browser.runtime.sendMessage({ action: "openClipperForRegion" }).catch(() => {});
+		},
+		onCopyMarkdown: async () => {
+			const pickedElements = regionPicker.getPickedRegions();
+			if (pickedElements.length === 0) return false;
+			const flattenTimeout = new Promise<void>(resolve => setTimeout(resolve, 3000));
+			await Promise.race([flattenShadowDom(document), flattenTimeout]);
+			const extracted = extractRegionsHtml(pickedElements, document.baseURI);
+			clearShadowStamps(document);
+			if (!extracted.html) return false;
+			const markdown = createMarkdownContent(extracted.html, document.URL);
+			let copied = false;
+			try {
+				await navigator.clipboard.writeText(markdown);
+				copied = true;
+			} catch {
+				const textArea = document.createElement('textarea');
+				textArea.value = markdown;
+				document.body.appendChild(textArea);
+				textArea.select();
+				try {
+					copied = document.execCommand('copy');
+				} catch {
+					copied = false;
+				}
+				document.body.removeChild(textArea);
+			}
+			if (copied) {
+				const count = regionPicker.getPickedRegionCount();
+				setTimeout(() => {
+					if (regionPicker.isRegionPickerActive()) {
+						regionPicker.exitRegionPicker({ keepSelection: true, notify: true });
+						browser.runtime.sendMessage({ action: "regionSelectionChanged", count }).catch(() => {});
+					}
+				}, 350);
+			}
+			return copied;
+		},
+		onSelectionChange: (count: number) => {
+			browser.runtime.sendMessage({ action: "regionSelectionChanged", count }).catch(() => {});
+		},
+		onExit: () => {
+			browser.runtime.sendMessage({ action: "regionPickerModeChanged", isActive: false }).catch(() => {});
+		},
+	});
 
 	function removeContainer(container: HTMLElement) {
 		container.classList.add('is-closing');
@@ -90,6 +163,9 @@ declare global {
 	interface ContentResponse {
 		content: string;
 		selectedHtml: string;
+		pickedRegionHtml: string;
+		pickedRegionCount: number;
+		pickedRegionWordCount: number;
 		extractedContent: { [key: string]: string };
 		schemaOrgData: any;
 		fullHtml: string;
@@ -202,6 +278,12 @@ declare global {
 			// Flatten shadow DOM before extraction (async, needs main world)
 			const flattenTimeout = new Promise<void>(resolve => setTimeout(resolve, 3000));
 			Promise.race([flattenShadowDom(document), flattenTimeout]).then(async () => {
+				// Capture picked regions after Shadow DOM flattening and before clearShadowStamps().
+				const pickedElements = regionPicker.getPickedRegions();
+				const pickedRegion = pickedElements.length > 0
+					? extractRegionsHtml(pickedElements, document.baseURI)
+					: { html: '', wordCount: 0, count: 0 };
+
 				let selectedHtml = '';
 				const selection = window.getSelection();
 
@@ -284,6 +366,9 @@ declare global {
 					published: defuddled.published,
 					schemaOrgData: defuddled.schemaOrgData,
 					selectedHtml: selectedHtml,
+					pickedRegionHtml: pickedRegion.html,
+					pickedRegionCount: pickedRegion.count,
+					pickedRegionWordCount: pickedRegion.wordCount,
 					site: defuddled.site,
 					title: defuddled.title,
 					wordCount: defuddled.wordCount,
@@ -312,6 +397,9 @@ declare global {
 			return true;
 		} else if (request.action === "setHighlighterMode") {
 			isHighlighterMode = request.isActive;
+			if (isHighlighterMode) {
+				deactivateRegionPickerIfActive();
+			}
 			ensureHighlighterCSS();
 			highlighter.toggleHighlighterMenu(isHighlighterMode);
 			updateHasHighlights();
@@ -321,11 +409,15 @@ declare global {
 			browser.runtime.sendMessage({ action: "getHighlighterMode" }).then(sendResponse);
 			return true;
 		} else if (request.action === "toggleHighlighter") {
+			if (request.isActive) {
+				deactivateRegionPickerIfActive();
+			}
 			ensureHighlighterCSS();
 			highlighter.toggleHighlighterMenu(request.isActive);
 			updateHasHighlights();
 			sendResponse({ success: true });
 		} else if (request.action === "highlightSelection") {
+			deactivateRegionPickerIfActive();
 			ensureHighlighterCSS();
 			highlighter.toggleHighlighterMenu(request.isActive);
 			const selection = window.getSelection();
@@ -335,6 +427,7 @@ declare global {
 			updateHasHighlights();
 			sendResponse({ success: true });
 		} else if (request.action === "highlightElement") {
+			deactivateRegionPickerIfActive();
 			ensureHighlighterCSS();
 			highlighter.toggleHighlighterMenu(request.isActive);
 			if (request.targetElementInfo) {
@@ -395,6 +488,34 @@ declare global {
 			return true;
 		} else if (request.action === "getReaderModeState") {
 			sendResponse({ isActive: document.documentElement.classList.contains('obsidian-reader-active') });
+			return true;
+		} else if (request.action === "setRegionPickerMode") {
+			ensureHighlighterCSS().then(() => {
+				if (request.isActive) {
+					deactivateHighlighterIfActive();
+					regionPicker.enterRegionPicker({
+						initialTarget: request.useContextTarget ? lastContextMenuTarget : null,
+					});
+					browser.runtime.sendMessage({ action: "regionPickerModeChanged", isActive: true }).catch(() => {});
+				} else {
+					regionPicker.exitRegionPicker({
+						keepSelection: request.keepSelection ?? true,
+						notify: false,
+					});
+					browser.runtime.sendMessage({ action: "regionPickerModeChanged", isActive: false }).catch(() => {});
+				}
+				sendResponse({ success: true, isActive: regionPicker.isRegionPickerActive() });
+			});
+			return true;
+		} else if (request.action === "getRegionPickerState") {
+			sendResponse({
+				isActive: regionPicker.isRegionPickerActive(),
+				count: regionPicker.getPickedRegionCount(),
+			});
+			return true;
+		} else if (request.action === "clearPickedRegion") {
+			regionPicker.clearPickedRegions(true);
+			sendResponse({ success: true });
 			return true;
 		}
 		return true;
@@ -474,12 +595,17 @@ declare global {
 	// Call updateHasHighlights when the page loads
 	window.addEventListener('load', updateHasHighlights);
 
-	// Deactivate highlighter mode on unload
+	// Deactivate highlighter and region picker modes on unload
 	function handlePageUnload() {
 		if (isHighlighterMode) {
 			highlighter.toggleHighlighterMenu(false);
 			browser.runtime.sendMessage({ action: "highlighterModeChanged", isActive: false });
 			browser.storage.local.set({ isHighlighterMode: false });
+		}
+		if (regionPicker.isRegionPickerActive()) {
+			regionPicker.exitRegionPicker({ keepSelection: false, notify: true });
+		} else {
+			regionPicker.clearPickedRegions(false);
 		}
 	}
 

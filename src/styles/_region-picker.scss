@@ -1,0 +1,183 @@
+@media (max-width: 769px) {
+	.obsidian-region-picker-menu {
+		--obsidian-region-menu-font-size: 15px;
+		--obsidian-region-menu-padding: 4px;
+		--obsidian-region-menu-height: 32px;
+		--obsidian-region-button-border: none;
+		top: auto !important;
+		bottom: 25px !important;
+	}
+}
+
+body.obsidian-region-picker-active {
+	cursor: crosshair !important;
+	user-select: none !important;
+	-webkit-user-select: none !important;
+	touch-action: pan-x pan-y;
+}
+
+.obsidian-region-hover-overlay,
+.obsidian-region-selected-overlay {
+	box-sizing: border-box !important;
+	position: fixed !important;
+	pointer-events: none !important;
+	border-radius: 4px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.obsidian-region-hover-overlay {
+	z-index: 9999999998 !important;
+	border: 2px dashed #895DF4 !important;
+	background: rgba(137, 93, 244, 0.1) !important;
+	transition: top 40ms ease, left 40ms ease, width 40ms ease, height 40ms ease;
+
+	&.is-warning {
+		border-color: #e09f3e !important;
+		background: rgba(224, 159, 62, 0.12) !important;
+
+		.obsidian-region-label {
+			background: #b57718 !important;
+		}
+	}
+}
+
+.obsidian-region-selected-overlay {
+	z-index: 9999999997 !important;
+	border: 2px solid #895DF4 !important;
+	background: rgba(137, 93, 244, 0.14) !important;
+}
+
+.obsidian-region-label {
+	position: absolute !important;
+	top: -22px !important;
+	left: -2px !important;
+	background: #895DF4 !important;
+	color: #fff !important;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	line-height: 18px !important;
+	height: 18px !important;
+	padding: 0 6px !important;
+	border-radius: 3px !important;
+	white-space: nowrap !important;
+	pointer-events: none !important;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) !important;
+	margin: 0 !important;
+
+	&.is-inside {
+		top: 2px !important;
+		left: 2px !important;
+	}
+}
+
+.obsidian-region-picker-menu {
+	--obsidian-region-menu-font-size: 13px;
+	--obsidian-region-menu-padding: 4px;
+	--obsidian-region-menu-height: 24px;
+	--obsidian-region-button-border: inset rgba(255, 255, 255, 0.1) 0px 0px 0px 1px !important;
+
+	box-sizing: border-box !important;
+	cursor: default !important;
+	position: fixed !important;
+	top: 20px !important;
+	left: 50% !important;
+	transform: translateX(-50%) !important;
+	border: 1px solid #424242 !important;
+	background: #353535 !important;
+	color: #fff !important;
+	padding: var(--obsidian-region-menu-padding) !important;
+	height: calc(var(--obsidian-region-menu-height) + var(--obsidian-region-menu-padding) * 2) !important;
+	border-radius: var(--obsidian-region-menu-height) !important;
+	display: flex !important;
+	align-items: center !important;
+	gap: 4px !important;
+	z-index: 9999999999 !important;
+	font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif !important;
+	font-size: var(--obsidian-region-menu-font-size) !important;
+	font-weight: 600 !important;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2) !important;
+	user-select: none !important;
+	-webkit-user-select: none !important;
+	-webkit-font-smoothing: antialiased !important;
+	font-variant-numeric: tabular-nums !important;
+	white-space: nowrap !important;
+
+	.obsidian-region-hint {
+		font-weight: 600 !important;
+		padding: 0 6px 0 8px !important;
+		color: #e5e5e5 !important;
+	}
+
+	button {
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Microsoft YaHei Light", sans-serif !important;
+		font-size: var(--obsidian-region-menu-font-size) !important;
+		appearance: none !important;
+		color: #bebebe !important;
+		font-weight: 600 !important;
+		height: var(--obsidian-region-menu-height) !important;
+		min-width: var(--obsidian-region-menu-height) !important;
+		padding: 0 !important;
+		margin: 0 !important;
+		border-radius: var(--obsidian-region-menu-height) !important;
+		border: none !important;
+		cursor: pointer !important;
+		outline: none !important;
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+		font-variant-numeric: tabular-nums !important;
+		gap: 4px !important;
+		background-color: rgba(255, 255, 255, 0.1) !important;
+		box-shadow: var(--obsidian-region-button-border) !important;
+		-webkit-font-smoothing: antialiased !important;
+		line-height: 1 !important;
+
+		svg {
+			mix-blend-mode: normal !important;
+			margin: 0 !important;
+			color: #bebebe !important;
+			width: 15px !important;
+			height: 15px !important;
+			path, line, rect {
+				color: #bebebe !important;
+			}
+		}
+
+		@media (hover: hover) {
+			&:hover:not(:disabled) {
+				color: white !important;
+				background-color: rgba(255, 255, 255, 0.25) !important;
+				svg {
+					color: white !important;
+					path, line, rect {
+						color: white !important;
+					}
+				}
+			}
+		}
+
+		&:disabled,
+		&.is-disabled {
+			opacity: 0.45 !important;
+			cursor: default !important;
+		}
+
+		&#obsidian-region-clear {
+			padding: 0 8px !important;
+		}
+
+		&.mod-cta {
+			background-color: #895DF4 !important;
+			color: white !important;
+			padding: 0 10px !important;
+			box-shadow: var(--obsidian-region-button-border) !important;
+			@media (hover: hover) {
+				&:hover {
+					background-color: #A68AF9 !important;
+				}
+			}
+		}
+	}
+}

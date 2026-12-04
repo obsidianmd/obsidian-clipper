@@ -1,3 +1,84 @@
+export const CLIPPER_UI_SELECTOR = [
+	'#obsidian-clipper-container',
+	'#obsidian-clipper-iframe',
+	'.obsidian-clipper-resize-handle',
+	'.obsidian-highlighter-menu',
+	'.obsidian-highlight-overlay',
+	'.obsidian-highlight-delete',
+	'.obsidian-selection-action',
+	'.obsidian-region-picker-menu',
+	'.obsidian-region-hover-overlay',
+	'.obsidian-region-selected-overlay',
+	'.obsidian-region-label',
+	'.obsidian-reader-settings',
+	'.obsidian-reader-nav',
+	'.obsidian-reader-outline',
+	'.obsidian-reader-outline-overlay',
+	'.obsidian-reader-clip-dropdown',
+	'.obsidian-reader-loading',
+	'.obsidian-reader-error',
+].join(', ');
+
+export interface SVGConfig {
+	width?: string;
+	height?: string;
+	viewBox?: string;
+	className?: string;
+	paths?: string[];
+	lines?: Array<{ x1: string; y1: string; x2: string; y2: string }>;
+	rects?: Array<{ x: string; y: string; width: string; height: string; rx?: string; ry?: string }>;
+}
+
+export function createSVG(config: SVGConfig): SVGElement {
+	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+	svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+	if (config.width) svg.setAttribute('width', config.width);
+	if (config.height) svg.setAttribute('height', config.height);
+	if (config.viewBox) svg.setAttribute('viewBox', config.viewBox);
+	if (config.className) svg.setAttribute('class', config.className);
+
+	svg.setAttribute('fill', 'none');
+	svg.setAttribute('stroke', 'currentColor');
+	svg.setAttribute('stroke-width', '2');
+	svg.setAttribute('stroke-linecap', 'round');
+	svg.setAttribute('stroke-linejoin', 'round');
+
+	if (config.paths) {
+		config.paths.forEach(pathData => {
+			const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+			path.setAttribute('d', pathData);
+			svg.appendChild(path);
+		});
+	}
+
+	if (config.lines) {
+		config.lines.forEach(lineData => {
+			const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+			line.setAttribute('x1', lineData.x1);
+			line.setAttribute('y1', lineData.y1);
+			line.setAttribute('x2', lineData.x2);
+			line.setAttribute('y2', lineData.y2);
+			svg.appendChild(line);
+		});
+	}
+
+	if (config.rects) {
+		config.rects.forEach(rectData => {
+			const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+			rect.setAttribute('x', rectData.x);
+			rect.setAttribute('y', rectData.y);
+			rect.setAttribute('width', rectData.width);
+			rect.setAttribute('height', rectData.height);
+			if (rectData.rx) rect.setAttribute('rx', rectData.rx);
+			if (rectData.ry) rect.setAttribute('ry', rectData.ry);
+			svg.appendChild(rect);
+		});
+	}
+
+	return svg;
+}
+
 export function createElementWithClass(tagName: string, className: string): HTMLElement {
 	const element = document.createElement(tagName);
 	element.className = className;

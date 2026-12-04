@@ -79,6 +79,9 @@
 				"mac": "Alt+Shift+R"
 			},
 			"description": "__MSG_commandToggleReader__"
+		},
+		"toggle_region_picker": {
+			"description": "__MSG_commandSelectRegion__"
 		}
 	},
 	"browser_specific_settings": {

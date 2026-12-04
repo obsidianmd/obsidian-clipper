@@ -226,6 +226,7 @@ async function initializeExtension(tabId: number) {
 		setupStorageListeners();
 
 		await checkHighlighterModeState(tabId);
+		await checkRegionPickerModeState(tabId);
 
 		return true;
 	} catch (error) {
@@ -242,6 +243,14 @@ const debouncedHighlightRefresh = debounce(() => {
 		refreshFields(currentTabId, { checkTemplateTriggers: false, rebuildSkeleton: false });
 	}
 }, 300);
+
+const debouncedRegionRefresh = debounce(() => {
+	if (currentTabId !== undefined) {
+		memoizedExtractPageContent.clear();
+		memoizedCompileTemplate.clear();
+		refreshFields(currentTabId, { checkTemplateTriggers: false, rebuildSkeleton: false });
+	}
+}, 200);
 
 function setupStorageListeners() {
 	browser.storage.local.onChanged.addListener((changes) => {
@@ -276,6 +285,8 @@ function setupMessageListeners() {
 				} else if (request.isValidUrl) {
 					if (currentTabId !== undefined) {
 						refreshFields(currentTabId); // Force template check when URL changes
+						checkHighlighterModeState(currentTabId);
+						checkRegionPickerModeState(currentTabId);
 					}
 				} else if (request.isBlankPage) {
 					showError('pageCannotBeClipped');
@@ -284,9 +295,34 @@ function setupMessageListeners() {
 				}
 			}
 		} else if (request.action === "updatePopupHighlighterUI") {
-			// This message is now handled by checkHighlighterModeState
+			const msgTabId = request.tabId ?? sender.tab?.id;
+			if (msgTabId === undefined || msgTabId === currentTabId) {
+				updateHighlighterModeUI(Boolean(request.isActive));
+				if (request.isActive) {
+					updateRegionPickerModeUI(false);
+				}
+			}
 		} else if (request.action === "highlighterModeChanged") {
-			// This message is now handled by checkHighlighterModeState
+			const msgTabId = request.tabId ?? sender.tab?.id;
+			if (msgTabId === undefined || msgTabId === currentTabId) {
+				updateHighlighterModeUI(Boolean(request.isActive));
+				if (request.isActive) {
+					updateRegionPickerModeUI(false);
+				}
+			}
+		} else if (request.action === "regionPickerModeChanged") {
+			const msgTabId = request.tabId ?? sender.tab?.id;
+			if (msgTabId === undefined || msgTabId === currentTabId) {
+				updateRegionPickerModeUI(Boolean(request.isActive));
+				if (request.isActive) {
+					updateHighlighterModeUI(false);
+				}
+			}
+		} else if (request.action === "regionSelectionChanged") {
+			const msgTabId = request.tabId ?? sender.tab?.id;
+			if (msgTabId === undefined || msgTabId === currentTabId) {
+				debouncedRegionRefresh();
+			}
 		}
 	});
 }
@@ -437,6 +473,39 @@ function setupEventListeners(tabId: number) {
 	const highlighterModeButton = document.getElementById('highlighter-mode');
 	if (highlighterModeButton) {
 		highlighterModeButton.addEventListener('click', () => toggleHighlighterMode(tabId));
+	}
+
+	const regionPickerModeButton = document.getElementById('region-picker-mode');
+	if (regionPickerModeButton) {
+		regionPickerModeButton.addEventListener('click', (e) => {
+			e.preventDefault();
+			toggleRegionPickerMode(tabId);
+		});
+	}
+
+	const reselectRegionButton = document.getElementById('region-reselect-btn');
+	if (reselectRegionButton) {
+		reselectRegionButton.addEventListener('click', () => {
+			toggleRegionPickerMode(tabId);
+		});
+	}
+
+	const clearRegionButton = document.getElementById('region-clear-btn');
+	if (clearRegionButton) {
+		clearRegionButton.addEventListener('click', async () => {
+			try {
+				await browser.runtime.sendMessage({
+					action: "sendMessageToTab",
+					tabId: tabId,
+					message: { action: "clearPickedRegion" }
+				});
+				memoizedExtractPageContent.clear();
+				memoizedCompileTemplate.clear();
+				await refreshFields(tabId, { checkTemplateTriggers: false, rebuildSkeleton: false });
+			} catch (error) {
+				console.error('Error clearing picked region:', error);
+			}
+		});
 	}
 
 	const embeddedModeButton = document.getElementById('embedded-mode');
@@ -728,8 +797,11 @@ async function refreshFields(tabId: number, { checkTemplateTriggers = true, rebu
 				extractedData.site,
 				extractedData.wordCount,
 				extractedData.language || '',
-				extractedData.metaTags
+				extractedData.metaTags,
+				extractedData.pickedRegionHtml || '',
+				extractedData.pickedRegionWordCount || 0
 			);
+			updateRegionSelectionBanner(extractedData.pickedRegionCount || 0);
 			if (initializedContent) {
 				currentVariables = initializedContent.currentVariables;
 				console.log('Updated currentVariables:', currentVariables);
@@ -1183,9 +1255,71 @@ function updateHighlighterModeUI(isActive: boolean) {
 			highlighterModeButton.classList.toggle('active', isActive);
 			highlighterModeButton.setAttribute('aria-pressed', isActive.toString());
 			highlighterModeButton.title = isActive ? getMessage('disableHighlighter') : getMessage('highlighterOn');
-		} else {
+	} else {
 			highlighterModeButton.style.display = 'none';
 		}
+	}
+}
+
+async function checkRegionPickerModeState(tabId: number) {
+	try {
+		const response = await browser.runtime.sendMessage({
+			action: "getRegionPickerMode",
+			tabId: tabId
+		}) as { isActive: boolean };
+		updateRegionPickerModeUI(Boolean(response?.isActive));
+	} catch (error) {
+		console.error('Error checking region picker mode state:', error);
+		updateRegionPickerModeUI(false);
+	}
+}
+
+async function toggleRegionPickerMode(tabId: number) {
+	try {
+		const response = await browser.runtime.sendMessage({
+			action: "toggleRegionPickerMode",
+			tabId: tabId
+		}) as { success: boolean; isActive: boolean; error?: string };
+
+		if (response && response.success) {
+			const isNowActive = response.isActive;
+			updateRegionPickerModeUI(isNowActive);
+			if (isNowActive) {
+				updateHighlighterModeUI(false);
+			}
+
+			if (isNowActive && !isSidePanel && !isIframe) {
+				setTimeout(() => window.close(), 50);
+			}
+		} else {
+			throw new Error(response?.error || "Failed to toggle region selector.");
+		}
+	} catch (error) {
+		console.error('Error toggling region picker mode:', error);
+		showError('failedToToggleRegionPicker');
+	}
+}
+
+function updateRegionPickerModeUI(isActive: boolean) {
+	const button = document.getElementById('region-picker-mode');
+	if (button) {
+		button.classList.toggle('active', isActive);
+		button.setAttribute('aria-pressed', isActive.toString());
+		button.title = isActive ? getMessage('disableRegionPicker') : getMessage('selectRegion');
+	}
+}
+
+function updateRegionSelectionBanner(count: number) {
+	const banner = document.getElementById('region-selection-banner');
+	const label = document.getElementById('region-selection-label');
+	if (!banner || !label) return;
+
+	if (count > 0) {
+		label.textContent = getMessage('selectedRegionCount', String(count));
+		banner.style.display = 'flex';
+	} else {
+		label.textContent = '';
+		banner.style.display = 'none';
 	}
 }
 
