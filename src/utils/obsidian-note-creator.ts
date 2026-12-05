@@ -3,7 +3,7 @@ import { sanitizeFileName } from '../utils/string-utils';
 import { generateFrontmatter as generateFrontmatterCore } from './shared';
 import { Template, Property } from '../types/types';
 import { generalSettings, incrementStat } from './storage-utils';
-import { copyToClipboard } from './clipboard-utils';
+import { copyNoteToClipboard } from './clipboard-utils';
 import { getMessage } from './i18n';
 
 export async function generateFrontmatter(properties: Property[]): Promise<string> {
@@ -25,7 +25,7 @@ function openObsidianUrl(url: string): void {
 }
 
 async function tryClipboardWrite(fileContent: string, obsidianUrl: string): Promise<void> {
-	const success = await copyToClipboard(fileContent);
+	const success = await copyNoteToClipboard(fileContent);
 	
 	if (success) {
 		// &clipboard tells Obsidian to read data from clipboard instead of the content param.
