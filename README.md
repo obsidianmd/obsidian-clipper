@@ -17,6 +17,8 @@ Install the extension by downloading it from the official directory for your bro
 
 Documentation is available on the [Obsidian Help site](https://help.obsidian.md/web-clipper), which covers how to use [highlighting](https://help.obsidian.md/web-clipper/highlight), [templates](https://help.obsidian.md/web-clipper/templates), [variables](https://help.obsidian.md/web-clipper/variables), [filters](https://help.obsidian.md/web-clipper/filters), and more.
 
+An optional [Feishu and Lark desktop example](examples/feishu-clip/) completes a clip from the authorized document and saves diagrams beside the note.
+
 ## Contribute
 
 ### Documentation
