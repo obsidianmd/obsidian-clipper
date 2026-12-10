@@ -104,6 +104,11 @@
 			display: block;
 		}
 
+		.is-lightbox-trigger,
+		.is-lightbox-trigger img {
+			cursor: zoom-in;
+		}
+
 		.image-expand-button {
 			position: absolute;
 			top: 8px;

@@ -8,6 +8,7 @@ import { extractContentBySelector as extractContentBySelectorShared } from '../u
 import { setPageUrl, setPageTitle, updatePageDomainSettings, getHighlights, repositionHighlights } from '../utils/highlighter';
 import { throttle } from '../utils/throttle';
 import { loadSettings } from '../utils/storage-utils';
+import { isBinaryContentType, isNonArticleUrl, isSafeHttpUrl } from '../utils/url-utils';
 import Defuddle from 'defuddle';
 
 type MessageListener = (request: any, sender: any, sendResponse: (response?: any) => void) => true | undefined;
@@ -25,6 +26,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 		return;
 	}
 
+	if (isNonArticleUrl(url) && isSafeHttpUrl(url)) {
+		window.location.replace(url);
+		return;
+	}
+
 	// Show loading spinner with themed background while fetching
 	const loadingDiv = document.createElement('div');
 	loadingDiv.className = 'obsidian-reader-loading';
@@ -36,8 +42,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 	try {
 		const originalUrl = url;
-		const { html, finalUrl } = await fetchWithRedirects(url);
+		const { html, finalUrl, contentType } = await fetchWithRedirects(url);
 		url = finalUrl;
+		if (isBinaryContentType(contentType) || isNonArticleUrl(finalUrl)) {
+			if (isSafeHttpUrl(finalUrl)) {
+				window.location.replace(finalUrl);
+				return;
+			}
+			throw new Error('Unsupported content type');
+		}
 		if (url !== originalUrl) {
 			const readerUrl = browser.runtime.getURL('reader.html?url=' + encodeURIComponent(url));
 			history.replaceState(null, '', readerUrl);
@@ -153,25 +166,25 @@ async function proxyFetchAsResponse(input: RequestInfo | URL, init?: RequestInit
 	});
 }
 
-async function proxyFetch(url: string): Promise<{ text: string; finalUrl: string }> {
+async function proxyFetch(url: string): Promise<{ text: string; finalUrl: string; contentType: string }> {
 	const result = await browser.runtime.sendMessage({
 		action: 'fetchProxy', url, options: {},
-	}) as { ok: boolean; status: number; text: string; finalUrl?: string; error?: string };
+	}) as { ok: boolean; status: number; text: string; finalUrl?: string; contentType?: string; error?: string };
 
 	if (result?.error === 'CORS_PERMISSION_NEEDED') {
 		const granted = await browser.permissions.request({ origins: ['<all_urls>'] });
 		if (granted) {
 			const retry = await browser.runtime.sendMessage({
 				action: 'fetchProxy', url, options: {},
-			}) as { ok: boolean; status: number; text: string; finalUrl?: string; error?: string };
-			if (retry?.ok) return { text: retry.text, finalUrl: retry.finalUrl || url };
+			}) as { ok: boolean; status: number; text: string; finalUrl?: string; contentType?: string; error?: string };
+			if (retry?.ok) return { text: retry.text, finalUrl: retry.finalUrl || url, contentType: retry.contentType || '' };
 			throw new Error(retry?.error || `HTTP ${retry?.status}`);
 		}
 		throw new Error('Permission not granted.');
 	}
 
 	if (!result?.ok) throw new Error(result?.error || `HTTP ${result?.status}`);
-	return { text: result.text, finalUrl: result.finalUrl || url };
+	return { text: result.text, finalUrl: result.finalUrl || url, contentType: result.contentType || '' };
 }
 
 // --- Redirect helpers ---
@@ -187,30 +200,49 @@ function detectHtmlRedirect(html: string): string | null {
 }
 
 // Fetch a URL, following both HTTP redirects and HTML meta-refresh/JS redirects
-async function fetchWithRedirects(url: string): Promise<{ html: string; finalUrl: string }> {
-	let { text: html, finalUrl } = await proxyFetch(url);
+async function fetchWithRedirects(url: string): Promise<{ html: string; finalUrl: string; contentType: string }> {
+	let { text: html, finalUrl, contentType } = await proxyFetch(url);
 	url = finalUrl;
+	if (isBinaryContentType(contentType) || isNonArticleUrl(url)) {
+		return { html: '', finalUrl: url, contentType };
+	}
 	const redirectUrl = detectHtmlRedirect(html);
 	if (redirectUrl) {
 		const resolved = new URL(redirectUrl, url).href;
 		if (resolved !== url) {
+			if (isNonArticleUrl(resolved)) {
+				return { html: '', finalUrl: resolved, contentType: '' };
+			}
 			const result = await proxyFetch(resolved);
 			html = result.text;
 			url = result.finalUrl;
+			contentType = result.contentType;
 		}
 	}
-	return { html, finalUrl: url };
+	return { html, finalUrl: url, contentType };
 }
 
 // --- SPA navigation ---
 
 async function loadArticle(newUrl: string) {
+	if (isNonArticleUrl(newUrl) && isSafeHttpUrl(newUrl)) {
+		window.location.replace(newUrl);
+		return;
+	}
+
 	const originalUrl = newUrl;
 	window.scrollTo(0, 0);
 
 	try {
-		const { html, finalUrl } = await fetchWithRedirects(newUrl);
+		const { html, finalUrl, contentType } = await fetchWithRedirects(newUrl);
 		newUrl = finalUrl;
+		if (isBinaryContentType(contentType) || isNonArticleUrl(finalUrl)) {
+			if (isSafeHttpUrl(finalUrl)) {
+				window.location.replace(finalUrl);
+				return;
+			}
+			throw new Error('Unsupported content type');
+		}
 		if (newUrl !== originalUrl) {
 			const readerUrl = browser.runtime.getURL('reader.html?url=' + encodeURIComponent(newUrl));
 			history.replaceState(null, '', readerUrl);
