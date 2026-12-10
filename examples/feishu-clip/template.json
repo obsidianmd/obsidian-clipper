@@ -1,0 +1,20 @@
+{
+	"schemaVersion": "0.1.0",
+	"name": "Feishu and Lark documents",
+	"behavior": "create",
+	"path": "Feishu Clips",
+	"noteNameFormat": "{{title}}",
+	"noteContentFormat": "{{content}}",
+	"properties": [
+		{ "name": "title", "value": "{{title}}", "type": "text" },
+		{ "name": "source", "value": "{{url}}", "type": "text" },
+		{
+			"name": "feishu-clip",
+			"value": "{% if selectionHtml or selection %}selection{% elseif highlights %}highlights{% else %}full{% endif %}",
+			"type": "text"
+		}
+	],
+	"triggers": [
+		"/^https:\\/\\/(?:[a-z0-9-]+\\.)*(?:feishu\\.cn|larksuite\\.com)\\/(?:docx|docs|wiki)\\/[a-zA-Z0-9]+\\/?(?:[?#].*)?$/"
+	]
+}
