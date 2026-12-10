@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 import legacy_diagrams
+import document_body
 
 
 class ExportError(Exception):
@@ -356,6 +357,10 @@ def export_document(url, output, cli=lark, preview=None):
                 "The document changed during export.")
         markdown = doc["content"]
         slots = media_slots(markdown, authorized)
+        try:
+            document_body.verify_body(root, markdown, slots)
+        except (document_body.BodyMismatch, ET.ParseError, RecursionError, ValueError):
+            raise ExportError("The Markdown body did not match the complete Feishu document.") from None
         lines = markdown.splitlines(keepends=True)
         assets = work / "assets"
         assets.mkdir()

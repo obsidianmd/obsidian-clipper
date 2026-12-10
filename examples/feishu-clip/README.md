@@ -6,12 +6,12 @@ Open a document in Chrome and click **Add to Obsidian** while still on the first
 
 1. In a local Obsidian desktop vault, create a folder named `Feishu Clips`.
 2. Install Python 3.9 or newer and sign in to the [official Lark CLI](https://github.com/larksuite/cli) with an account allowed to read and export the document. Both `python3` and `lark-cli` must be on the PATH used by the Obsidian desktop process. If they are available only in a terminal, start Obsidian from that environment.
-3. Copy `main.js`, `manifest.json`, `exporter.py` and `legacy_diagrams.py` into the vault’s `.obsidian/plugins/feishu-clip/` directory. Reload Obsidian and enable **Feishu Clip** under **Settings → Community plugins**.
+3. Copy `main.js`, `manifest.json`, `exporter.py`, `document_body.py` and `legacy_diagrams.py` into the vault’s `.obsidian/plugins/feishu-clip/` directory. Reload Obsidian and enable **Feishu Clip** under **Settings → Community plugins**.
 4. Import [template.json](template.json) in Web Clipper settings. On a Feishu or Lark document, select **Feishu and Lark documents** if another template takes precedence. The template writes the source URL and clip scope and saves to the folder from step 1.
 
 ## What gets saved
 
-The companion reads the structured document and its Markdown at the same revision. It first shows the verified text in the original note, with a placeholder at each pending image. You can read the rest of the document while attachments download. The companion then replaces those placeholders with local links in that same note. It preserves Markdown headings, lists, tables, fenced diagrams and paragraph order. Selected text and highlighted clips retain their original scope.
+The companion reads the structured document and its Markdown at the same revision. Before showing a full-text preview, it matches the Markdown against the ordered blocks in the source XML. If a section is missing or an unfamiliar block cannot be matched, it keeps the browser clip and shows a retry notice. Once the text matches, it displays it in the original note, with a placeholder at each pending image. You can read the rest of the document while attachments download. The companion then replaces those placeholders with local links in that same note. It preserves Markdown headings, lists, tables, fenced diagrams and paragraph order. Selected text and highlighted clips retain their original scope.
 
 Images and whiteboards have local previews between the surrounding paragraphs. When a board supplies nodes, the companion links their original JSON and projects supported shapes, text and connections into an editable Obsidian Canvas. The exported image preserves its appearance. For supported legacy diagrams, the companion can recover a static image from an authorized Word export when the surrounding text identifies a unique match. Unmatched or unsupported media stop the import and leave the initial clip available for review.
 

@@ -54,7 +54,8 @@ class ExportTests(unittest.TestCase):
         self.out = Path(temp.name) / "export"
 
     def test_authorized_blocks_stay_in_order(self):
-        xml = '<title>Outline</title><pre><code>&lt;whiteboard token="Example"/&gt;</code></pre>' + BOARD + '<img token="Pic1"/>'
+        xml = ('<title>Outline</title><pre lang="xml"><code>&lt;whiteboard token="Example"/&gt;\n```</code></pre>'
+               + BOARD + '<img token="Pic1" alt="Tea"/><p><a href="https://example.org/">Site</a></p>')
         before = '# Outline\n\n````xml\n' + '<whiteboard token="Example"/>\n```\n````\n\n'
         md = before + BOARD + '\n\n![Tea](https://open.feishu.cn/open-apis/drive/v1/medias/Pic1/download)\n\n[Site](https://example.org/)\n'
         cli = FakeCLI(xml, md)
@@ -94,7 +95,12 @@ class ExportTests(unittest.TestCase):
     def test_unavailable_optional_nodes_still_leave_a_faithful_preview(self):
         cli = FakeCLI(BOARD, BOARD)
         cli.raw = None
-        warnings = export_document(URL, self.out, cli)
+        preview = self.out.parent / "preview.md"
+        signal = io.StringIO()
+        with redirect_stdout(signal):
+            warnings = export_document(URL, self.out, cli, preview=preview)
+        self.assertEqual(signal.getvalue(), "FEISHU_CLIP_PREVIEW_READY\n")
+        self.assertEqual(preview.read_text(), "[Whiteboard preview pending]")
         self.assertTrue(warnings)
         self.assertEqual((self.out / "note.md").read_text(), "![Whiteboard](assets/feishu-board-0001.png)")
         self.assertEqual(list((self.out / "assets").glob("*.canvas")), [])
@@ -124,13 +130,16 @@ class ExportTests(unittest.TestCase):
                 document_url(raw)
         md = 'Use `<whiteboard token="Sample"/>` here.\r\n~~~\r\n<diagram/>\r\n~~~\r\n'
         md += "```mermaid\r\nflowchart LR\r\n  First --> Next\r\n```\r\n"
-        cli = FakeCLI("<p>Example</p>", md)
+        xml = ('<p>Use <code>&lt;whiteboard token="Sample"/&gt;</code> here.</p>'
+               '<pre><code>&lt;diagram/&gt;</code></pre>'
+               '<pre lang="mermaid"><code>flowchart LR\n  First --&gt; Next</code></pre>')
+        cli = FakeCLI(xml, md)
         export_document(URL, self.out, cli)
         self.assertEqual((self.out / "note.md").read_bytes(), md.encode())
 
     def test_early_preview_precedes_downloads_and_contains_no_ready_links(self):
         preview = self.out.parent / "preview.md"
-        fake = FakeCLI(BOARD, "Before\n"+BOARD+"\nAfter")
+        fake = FakeCLI("<p>Before</p>" + BOARD + "<p>After</p>", "Before\n"+BOARD+"\nAfter")
         def cli(args, work):
             if args[0] == "whiteboard":
                 self.assertEqual(preview.read_text(), "Before\n[Whiteboard preview pending]\nAfter")
@@ -145,6 +154,88 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(call[call.index("--detail") + 1], "full")
             self.assertEqual(call[call.index("--scope") + 1], "full")
 
+    def assert_body_rejected(self, xml, markdown):
+        cli = FakeCLI(xml, markdown)
+        with tempfile.TemporaryDirectory() as tmp:
+            preview = Path(tmp) / "preview.md"
+            output = Path(tmp) / "result"
+            signal = io.StringIO()
+            with redirect_stdout(signal), self.assertRaises(ExportError):
+                export_document(URL, output, cli, preview=preview)
+            self.assertEqual(signal.getvalue(), "")
+            self.assertFalse(preview.exists())
+            self.assertFalse(output.exists())
+            self.assertEqual([args[:2] for args in cli.calls], [["docs", "+fetch"], ["docs", "+fetch"]])
+
+    def test_matching_revision_and_whiteboard_do_not_prove_body_coverage(self):
+        xml = ("<title>Workshop</title><p>Doors open.</p>" + BOARD
+               + "<p>Check the map.</p><p>Keep the ticket.</p>"
+                 "<h2>Return trip</h2><p>Take the ferry.</p>")
+        blocks = ["# Workshop", "Doors open.", BOARD, "Check the map.", "Keep the ticket.",
+                  "## Return trip", "Take the ferry."]
+        for name, indices in {
+            "missing final section": [0, 1, 2, 3, 4],
+            "missing middle paragraph": [0, 1, 2, 4, 5, 6],
+            "reordered paragraphs": [0, 1, 2, 4, 3, 5, 6],
+            "duplicated paragraph": [0, 1, 2, 3, 3, 4, 5, 6],
+            "board moved relative to text": [0, 1, 3, 2, 4, 5, 6],
+        }.items():
+            with self.subTest(name=name):
+                self.assert_body_rejected(xml, "\n\n".join(blocks[i] for i in indices))
+
+    def test_text_only_first_screen_and_lost_repeated_paragraph_are_rejected(self):
+        xml = "<p>Open.</p><p>Repeat.</p><p>Repeat.</p><p>Finish.</p>"
+        for markdown in ("Open.", "Open.\n\nRepeat.\n\nFinish.",
+                         "Open.\n\nRepeat.\n\nRepeat.\n\n<!-- Finish. -->"):
+            with self.subTest(markdown=markdown):
+                self.assert_body_rejected(xml, markdown)
+
+    def test_changed_link_destination_table_boundaries_or_code_are_rejected(self):
+        cases = [
+            ("same label, different destination",
+             '<p><a href="https://example.org/guide">Read the guide</a></p>',
+             "[Read the guide](https://example.org/other)"),
+            ("same concatenated text, different cells",
+             "<table><tr><th>Left</th><th>Right</th></tr><tr><td>AB</td><td>C</td></tr></table>",
+             "| Left | Right |\n| --- | --- |\n| A | BC |"),
+            ("changed whitespace inside code",
+             '<pre lang="text"><code>keep  gap\nnext</code></pre>',
+             "```text\nkeep gap\nnext\n```"),
+        ]
+        for name, xml, markdown in cases:
+            with self.subTest(name=name):
+                self.assert_body_rejected(xml, markdown)
+
+    def test_equivalent_rich_formats_keep_original_markdown_and_real_repetition(self):
+        xml = ('<title>Workshop</title><h2>Packing</h2>'
+               '<p>Bring <strong>ro</strong><strong>pe</strong> &amp; <em>water</em>. Use <code>x_y</code>. '
+               '<a href="https://example.org/guide">Read the guide</a>.</p>'
+               '<ul><li>Map</li><li>Ticket</li></ul>'
+               '<table><tr><th>Item</th><th>Count</th></tr><tr><td>Map</td><td><p>Two</p><p/></td></tr></table>'
+               '<pre lang="text"><code>keep  gap\nnext</code></pre><p>Check.</p><p>Check.</p>')
+        markdown = ("# Workshop\n\n## Packing\n\nBring **rope** & *water*. Use `x_y`. "
+                    "[Read the guide](https://example.org/guide).\n\n- Map\n- Ticket\n\n"
+                    "| Item | Count |\n| --- | --- |\n| Map | Two |\n\n"
+                    "```text\nkeep  gap\nnext\n```\n\nCheck.\n\nCheck.\n")
+        preview = self.out.parent / "preview.md"
+        signal = io.StringIO()
+        with redirect_stdout(signal):
+            export_document(URL, self.out, FakeCLI(xml, markdown), preview=preview)
+        self.assertEqual(signal.getvalue(), "FEISHU_CLIP_PREVIEW_READY\n")
+        self.assertEqual(preview.read_bytes(), markdown.encode())
+        self.assertEqual((self.out / "note.md").read_bytes(), markdown.encode())
+
+    def test_title_and_empty_paragraphs_do_not_prove_a_body(self):
+        self.assert_body_rejected("<title>Workshop</title><p/>", "# Workshop\n")
+
+    def test_nested_list_preserves_direct_parent_text_and_child_order(self):
+        xml = "<ul><li>Pack<ul><li>Map</li><li>Ticket</li></ul></li><li>Leave</li></ul>"
+        markdown = "- Pack\n  - Map\n  - Ticket\n- Leave\n"
+        export_document(URL, self.out, FakeCLI(xml, markdown))
+        self.assertEqual((self.out / "note.md").read_text(), markdown)
+        self.assert_body_rejected(xml, markdown.replace("Pack", ""))
+        self.assert_body_rejected(xml, markdown.replace("  - Map\n  - Ticket", "  - Ticket\n  - Map"))
+
     def test_legacy_figure_needs_two_distinct_neighbors_and_internal_relationship(self):
         left, right = "Before the diagram", "After the diagram"
         block = '<readonly-block id="Diagram1" type="diagram"/>'
@@ -157,7 +248,10 @@ class ExportTests(unittest.TestCase):
         wp = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
         for issue in ("repeated-context", "two-images", "external", "revision", "no-left", "success"):
             with self.subTest(issue=issue):
-                fake = FakeCLI(xml if issue != "no-left" else block + f"<p>{right}</p>", md)
+                if issue == "no-left":
+                    fake = FakeCLI(block + f"<p>{right}</p>", block + "\n\n" + right)
+                else:
+                    fake = FakeCLI(xml, md)
                 calls = []
                 def cli(args, work):
                     calls.append(args)
