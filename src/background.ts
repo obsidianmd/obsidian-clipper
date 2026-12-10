@@ -7,7 +7,7 @@ import { debounce } from './utils/debounce';
 import { Settings } from './types/types';
 import { debugLog } from './utils/debug';
 import { incrementStat } from './utils/storage-utils';
-import { hasStoredHighlights } from './utils/url-utils';
+import { hasStoredHighlights, isBinaryContentType } from './utils/url-utils';
 
 const enMessages: Record<string, { message: string }> = require('./_locales/en/messages.json');
 
@@ -389,12 +389,17 @@ browser.runtime.onMessage.addListener((request: unknown) => {
 	if (options?.body) fetchOptions.body = options.body;
 	return fetch(url, fetchOptions)
 		.then(async (resp) => {
+			const contentType = resp.headers.get('content-type') || '';
+			if (isBinaryContentType(contentType)) {
+				try { await resp.body?.cancel(); } catch {}
+				return { ok: resp.ok, status: resp.status, text: '', finalUrl: resp.url, contentType };
+			}
 			const text = await resp.text();
 			// If YouTube returns bot-detection HTML, try native messaging (Safari)
 			if (!resp.ok && (text.includes('Sorry') || text.includes('<html')) && typeof browser.runtime.sendNativeMessage === 'function') {
 				return nativeFetch(url, options);
 			}
-			return { ok: resp.ok, status: resp.status, text, finalUrl: resp.url };
+			return { ok: resp.ok, status: resp.status, text, finalUrl: resp.url, contentType };
 		})
 		.catch(async () => {
 			// CORS failure — try native messaging (Safari), else report permission needed

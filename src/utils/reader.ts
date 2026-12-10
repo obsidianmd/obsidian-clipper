@@ -32,6 +32,7 @@ import { saveFile } from './file-utils';
 import { parseForClip } from './clip-utils';
 import { updateSidebarWidth, addResizeHandle, cleanupResizeHandlers } from './iframe-resize';
 import { setElementHTML, setSVGChildren, serializeChildren } from './dom-utils';
+import { isImageUrl, isNonArticleUrl } from './url-utils';
 
 hljs.registerLanguage('knap', knapSyntax);
 
@@ -1756,6 +1757,61 @@ export class Reader {
 		commentsEl.addEventListener('mouseleave', clearHighlight);
 	}
 
+	private static isImageLink(link: HTMLAnchorElement, img?: HTMLImageElement): boolean {
+		const href = link.href;
+		if (!href) return false;
+		if (isImageUrl(href)) return true;
+		if (img) {
+			const rawSrc = img.getAttribute('src');
+			const imgSrc = img.currentSrc || (rawSrc ? img.src : '');
+			if (imgSrc && href === imgSrc) return true;
+		}
+		return false;
+	}
+
+	private static bindImageLinkLightbox(link: HTMLAnchorElement, index: number): void {
+		if (link.hasAttribute('data-lightbox-bound')) return;
+		link.setAttribute('data-lightbox-bound', 'true');
+		link.classList.add('is-lightbox-trigger');
+		link.addEventListener('click', (e) => {
+			const mouseEvent = e as MouseEvent;
+			if (mouseEvent.metaKey || mouseEvent.ctrlKey || mouseEvent.shiftKey || mouseEvent.altKey || mouseEvent.button !== 0) {
+				return;
+			}
+			e.preventDefault();
+			e.stopPropagation();
+			this.showLightbox(index);
+		});
+	}
+
+	private static wrapImageWithExpandButton(doc: Document, target: Element, index: number): void {
+		if (target.parentElement?.classList.contains('image-wrapper')) return;
+
+		const wrapper = doc.createElement('div');
+		wrapper.className = 'image-wrapper';
+		target.parentNode?.insertBefore(wrapper, target);
+		wrapper.appendChild(target);
+
+		const expandButton = doc.createElement('button');
+		expandButton.className = 'image-expand-button';
+		expandButton.setAttribute('aria-label', getMessage('readerViewFullSize'));
+
+		const expandSvg = this.createSVG({
+			width: '16',
+			height: '16',
+			viewBox: '0 0 24 24',
+			paths: ['M15 3h6v6', 'M14 10l7-7', 'M9 21H3v-6', 'M10 14l-7 7']
+		});
+		expandButton.appendChild(expandSvg);
+		wrapper.appendChild(expandButton);
+
+		expandButton.addEventListener('click', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			this.showLightbox(index);
+		});
+	}
+
 	private static initializeLightbox(doc: Document) {
 		// Create lightbox container
 		this.lightbox = doc.createElement('div');
@@ -1803,10 +1859,7 @@ export class Reader {
 			const linkedImages = Array.from(article.querySelectorAll('a:not(figure a) img')).filter(img => {
 				const link = (img as HTMLImageElement).closest('a');
 				if (!link) return false;
-				const href = link.href.toLowerCase();
-				return href.endsWith('.jpg') || href.endsWith('.jpeg') || 
-					   href.endsWith('.png') || href.endsWith('.gif') || 
-					   href.endsWith('.webp') || href.endsWith('.avif');
+				return this.isImageLink(link, img as HTMLImageElement);
 			}) as HTMLImageElement[];
 
 			// Get figure images
@@ -1824,69 +1877,29 @@ export class Reader {
 
 			// Add click handlers
 			this.images.forEach((img, index) => {
-				const figure = (img as any).figureElement;
+				const figure = (img as any).figureElement as HTMLElement | undefined;
 				const parentLink = img.closest('a');
 
 				if (figure) {
-					// For figures, wrap both the image and any links
-					const wrapper = doc.createElement('div');
-					wrapper.className = 'image-wrapper';
-					
-					// If image is in a link, handle that first
 					if (parentLink) {
-						parentLink.parentNode?.insertBefore(wrapper, parentLink);
-						wrapper.appendChild(parentLink);
+						this.wrapImageWithExpandButton(doc, parentLink, index);
+						// Open lightbox instead of navigating to raw image when figure links directly to an image
+						if (this.isImageLink(parentLink, img)) {
+							this.bindImageLinkLightbox(parentLink, index);
+						}
 					} else {
-						img.parentNode?.insertBefore(wrapper, img);
-						wrapper.appendChild(img);
+						const picture = img.closest('picture');
+						const wrapTarget = (picture && figure.contains(picture)) ? picture : img;
+						this.wrapImageWithExpandButton(doc, wrapTarget, index);
+						img.classList.add('is-lightbox-trigger');
+						img.addEventListener('click', (e) => {
+							e.preventDefault();
+							this.showLightbox(index);
+						});
 					}
-
-					const expandButton = doc.createElement('button');
-					expandButton.className = 'image-expand-button';
-					expandButton.setAttribute('aria-label', getMessage('readerViewFullSize'));
-					
-					// Create expand SVG
-					const expandSvg = this.createSVG({
-						width: '16',
-						height: '16',
-						viewBox: '0 0 24 24',
-						paths: ['M15 3h6v6', 'M14 10l7-7', 'M9 21H3v-6', 'M10 14l-7 7']
-					});
-					expandButton.appendChild(expandSvg);
-					wrapper.appendChild(expandButton);
-
-					// Handle expand button click
-					expandButton.addEventListener('click', (e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						this.showLightbox(index);
-					});
 				} else if (parentLink) {
-					// Handle linked images as before
-					const wrapper = doc.createElement('div');
-					wrapper.className = 'image-wrapper';
-					parentLink.parentNode?.insertBefore(wrapper, parentLink);
-					wrapper.appendChild(parentLink);
-
-					const expandButton = doc.createElement('button');
-					expandButton.className = 'image-expand-button';
-					expandButton.setAttribute('aria-label', getMessage('readerViewFullSize'));
-					
-					// Create expand SVG
-					const expandSvg = this.createSVG({
-						width: '16',
-						height: '16',
-						viewBox: '0 0 24 24',
-						paths: ['M15 3h6v6', 'M14 10l7-7', 'M9 21H3v-6', 'M10 14l-7 7']
-					});
-					expandButton.appendChild(expandSvg);
-					wrapper.appendChild(expandButton);
-
-					expandButton.addEventListener('click', (e) => {
-						e.preventDefault();
-						e.stopPropagation();
-						this.showLightbox(index);
-					});
+					this.wrapImageWithExpandButton(doc, parentLink, index);
+					this.bindImageLinkLightbox(parentLink, index);
 				} else {
 					// For standalone images, just add the click handler
 					img.addEventListener('click', (e) => {
@@ -1940,6 +1953,7 @@ export class Reader {
 			
 			// Clone the original image to preserve loaded state
 			const img = this.images[index].cloneNode(true) as HTMLImageElement;
+			img.classList.remove('is-lightbox-trigger');
 			container.appendChild(img);
 
 			// Handle caption if image is part of a figure
@@ -2516,12 +2530,18 @@ export class Reader {
 		if (!article) return;
 
 		article.addEventListener('click', (e: Event) => {
+			const mouseEvent = e as MouseEvent;
+			if (mouseEvent.defaultPrevented) return;
+			if (mouseEvent.metaKey || mouseEvent.ctrlKey || mouseEvent.shiftKey || mouseEvent.altKey || mouseEvent.button !== 0) return;
+
 			const link = (e.target as Element).closest('a[href]') as HTMLAnchorElement | null;
 			if (!link) return;
+			if (link.hasAttribute('download')) return;
 
 			const href = link.href;
 			if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
 			if (link.getAttribute('href')?.startsWith('#')) return;
+			if (isNonArticleUrl(href)) return;
 
 			e.preventDefault();
 
