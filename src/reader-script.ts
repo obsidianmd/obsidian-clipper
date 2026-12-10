@@ -1,4 +1,4 @@
-import { Reader } from './utils/reader';
+import { Reader, type ReaderContent } from './utils/reader';
 import browser from './utils/browser-polyfill';
 
 // Initialize reader mode
@@ -33,5 +33,31 @@ import browser from './utils/browser-polyfill';
 			})();
 			return true;
 		}
+
+		if (request.action === "openRegionReaderMode") {
+			const readerContent = request.readerContent as ReaderContent | undefined;
+			if (!readerContent || !readerContent.content) {
+				sendResponse({ success: false, error: 'Missing region content' });
+				return;
+			}
+			(async () => {
+				try {
+					if (document.documentElement.classList.contains('obsidian-reader-active')) {
+						await Reader.updateReaderContent(document, readerContent);
+						sendResponse({ success: true, isActive: true });
+					} else {
+						Reader.preExtractedContent = readerContent;
+						await Reader.apply(document);
+						document.documentElement.classList.add('obsidian-reader-active');
+						browser.runtime.sendMessage({ action: "readerModeChanged", isActive: true });
+						sendResponse({ success: true, isActive: true });
+					}
+				} catch (error: unknown) {
+					console.error('Error opening region reader mode:', error);
+					sendResponse({ success: false, error: error instanceof Error ? error.message : 'Unknown error' });
+				}
+			})();
+			return true;
+		}
 	});
-})(); 
+})();

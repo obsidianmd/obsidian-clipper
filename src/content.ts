@@ -13,7 +13,7 @@ import { debugLog } from './utils/debug';
 import { updateSidebarWidth, addResizeHandle, cleanupResizeHandlers } from './utils/iframe-resize';
 import { parseForClip } from './utils/clip-utils';
 import * as regionPicker from './utils/region-picker';
-import { extractRegionsHtml } from './utils/region-extractor';
+import { extractRegionsHtml, extractRegionsHtmlForReader } from './utils/region-extractor';
 
 declare global {
 	interface Window {
@@ -33,9 +33,74 @@ declare global {
 	debugLog('Clipper', 'Initializing content script, generation', myGeneration);
 
 	let isHighlighterMode = false;
+	let isOpeningRegionReader = false;
 	let lastContextMenuTarget: Element | null = null;
 	const iframeId = 'obsidian-clipper-iframe';
 	const containerId = 'obsidian-clipper-container';
+
+	async function openPickedRegionsInReader(): Promise<{ success: boolean; error?: string }> {
+		if (isOpeningRegionReader) {
+			return { success: false, error: 'Already opening region in reader' };
+		}
+		isOpeningRegionReader = true;
+		try {
+			const pickedElements = regionPicker.getPickedRegions();
+			if (pickedElements.length === 0) {
+				return { success: false, error: 'No region selected' };
+			}
+
+			const startTime = performance.now();
+			const flattenTimeout = new Promise<void>(resolve => setTimeout(resolve, 3000));
+			await Promise.race([flattenShadowDom(document), flattenTimeout]);
+
+			const existingReaderTitle = document.querySelector('.obsidian-reader-active .obsidian-reader-content main > h1')?.textContent?.trim();
+			let title = existingReaderTitle || document.title || '';
+			let author = '';
+			let published = '';
+
+			try {
+				const parsedMeta = new Defuddle(document, { url: document.URL }).parse();
+				title = parsedMeta.title || title;
+				author = parsedMeta.author || '';
+				published = parsedMeta.published || '';
+			} catch {
+				// Keep fallback document title when Defuddle metadata parsing fails.
+			}
+
+			const extracted = extractRegionsHtmlForReader(pickedElements, document.baseURI, { title, author, published });
+			clearShadowStamps(document);
+
+			if (!extracted.html) {
+				return { success: false, error: 'Empty region content' };
+			}
+
+			regionPicker.exitRegionPicker({ keepSelection: false, notify: false });
+			await browser.runtime.sendMessage({ action: "regionPickerModeChanged", isActive: false }).catch(() => {});
+			await browser.runtime.sendMessage({ action: "regionSelectionChanged", count: 0 }).catch(() => {});
+
+			const res = await browser.runtime.sendMessage({
+				action: "openRegionInReader",
+				readerContent: {
+					content: extracted.html,
+					title,
+					author,
+					published,
+					domain: getDomain(document.URL),
+					wordCount: extracted.wordCount,
+					parseTime: Math.max(1, Math.round(performance.now() - startTime)),
+					isRegion: true,
+					regionCount: extracted.count,
+				},
+			}) as { success?: boolean; error?: string } | undefined;
+
+			return { success: Boolean(res?.success), error: res?.error };
+		} catch (error: unknown) {
+			console.error('[Obsidian Clipper] Failed to open region in reader:', error);
+			return { success: false, error: error instanceof Error ? error.message : String(error) };
+		} finally {
+			isOpeningRegionReader = false;
+		}
+	}
 
 	document.addEventListener('contextmenu', (e: MouseEvent) => {
 		if (window.obsidianClipperGeneration !== myGeneration) return;
@@ -62,6 +127,9 @@ declare global {
 			await browser.runtime.sendMessage({ action: "regionPickerModeChanged", isActive: false }).catch(() => {});
 			await browser.runtime.sendMessage({ action: "regionSelectionChanged", count }).catch(() => {});
 			await browser.runtime.sendMessage({ action: "openClipperForRegion" }).catch(() => {});
+		},
+		onRead: async () => {
+			await openPickedRegionsInReader();
 		},
 		onCopyMarkdown: async () => {
 			const pickedElements = regionPicker.getPickedRegions();
@@ -351,9 +419,25 @@ declare global {
 				// Get the modified HTML without scripts, styles, and style attributes
 				const cleanedHtml = doc.documentElement.outerHTML;
 
+				let effectiveContent = defuddled.content;
+				let effectiveWordCount = defuddled.wordCount;
+				if (!pickedRegion.html && document.documentElement.classList.contains('obsidian-reader-active')) {
+					const readerArticle = document.querySelector('.obsidian-reader-active .obsidian-reader-content article');
+					if (readerArticle?.getAttribute('data-region-reader') === 'true') {
+						effectiveContent = readerArticle.getAttribute('data-original-html') || defuddled.content;
+						const regionWordCountAttr = readerArticle.getAttribute('data-region-word-count');
+						if (regionWordCountAttr !== null) {
+							const parsedCount = Number.parseInt(regionWordCountAttr, 10);
+							if (!Number.isNaN(parsedCount)) {
+								effectiveWordCount = parsedCount;
+							}
+						}
+					}
+				}
+
 				const response: ContentResponse = {
 					author: defuddled.author,
-					content: defuddled.content,
+					content: effectiveContent,
 					description: defuddled.description,
 					domain: getDomain(document.URL),
 					extractedContent: extractedContent,
@@ -371,7 +455,7 @@ declare global {
 					pickedRegionWordCount: pickedRegion.wordCount,
 					site: defuddled.site,
 					title: defuddled.title,
-					wordCount: defuddled.wordCount,
+					wordCount: effectiveWordCount,
 					metaTags: defuddled.metaTags || []
 				};
 				if (defuddled.title) {
@@ -517,6 +601,9 @@ declare global {
 			regionPicker.clearPickedRegions(true);
 			sendResponse({ success: true });
 			return true;
+		} else if (request.action === "openPickedRegionInReader") {
+			openPickedRegionsInReader().then(sendResponse);
+			return true;
 		}
 		return true;
 	});
@@ -531,18 +618,27 @@ declare global {
 	}
 
 	let highlighterCSSPromise: Promise<void> | null = null;
+	let highlighterCSSLink: HTMLLinkElement | null = null;
 	function ensureHighlighterCSS(): Promise<void> {
-		if (!highlighterCSSPromise) {
+		if (!highlighterCSSLink || !highlighterCSSLink.isConnected) {
 			highlighterCSSPromise = new Promise<void>((resolve) => {
+				const existing = document.getElementById('obsidian-highlighter-stylesheet') as HTMLLinkElement | null;
+				if (existing && existing.isConnected) {
+					highlighterCSSLink = existing;
+					resolve();
+					return;
+				}
 				const link = document.createElement('link');
+				link.id = 'obsidian-highlighter-stylesheet';
 				link.rel = 'stylesheet';
 				link.href = browser.runtime.getURL('highlighter.css');
 				link.onload = () => resolve();
 				link.onerror = () => resolve();
+				highlighterCSSLink = link;
 				(document.head || document.documentElement).appendChild(link);
 			});
 		}
-		return highlighterCSSPromise;
+		return highlighterCSSPromise!;
 	}
 
 	async function initializeHighlighter() {

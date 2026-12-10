@@ -174,4 +174,46 @@ describe('region-picker', () => {
 		expect(clickEv.defaultPrevented).toBe(false);
 		expect(getPickedRegionCount()).toBe(0);
 	});
+
+	test('renders Read button alongside Clip button and invokes onRead when clicked', () => {
+		document.body.innerHTML = '<article id="art"><p>Readable content</p></article>';
+		const art = document.getElementById('art')!;
+		const onRead = vi.fn();
+
+		enterRegionPicker({ initialTarget: art, onRead });
+		art.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+
+		const clipBtn = document.getElementById('obsidian-region-clip');
+		const readBtn = document.getElementById('obsidian-region-read');
+		expect(clipBtn).not.toBeNull();
+		expect(readBtn).not.toBeNull();
+		expect(clipBtn?.nextElementSibling).toBe(readBtn);
+
+		readBtn!.click();
+		expect(onRead).toHaveBeenCalledTimes(1);
+	});
+
+	test('pressing R without modifiers reads hovered region, while Ctrl+R and Meta+R are ignored', () => {
+		document.body.innerHTML = '<section id="sec"><p>Block</p></section>';
+		const sec = document.getElementById('sec')!;
+		const onRead = vi.fn();
+
+		enterRegionPicker({ initialTarget: sec, onRead });
+
+		const ctrlR = new KeyboardEvent('keydown', { key: 'r', ctrlKey: true, cancelable: true });
+		window.dispatchEvent(ctrlR);
+		expect(ctrlR.defaultPrevented).toBe(false);
+		expect(onRead).not.toHaveBeenCalled();
+
+		const metaR = new KeyboardEvent('keydown', { key: 'R', metaKey: true, cancelable: true });
+		window.dispatchEvent(metaR);
+		expect(metaR.defaultPrevented).toBe(false);
+		expect(onRead).not.toHaveBeenCalled();
+
+		const plainR = new KeyboardEvent('keydown', { key: 'r', cancelable: true });
+		window.dispatchEvent(plainR);
+		expect(plainR.defaultPrevented).toBe(true);
+		expect(getPickedRegions()).toEqual([sec]);
+		expect(onRead).toHaveBeenCalledTimes(1);
+	});
 });

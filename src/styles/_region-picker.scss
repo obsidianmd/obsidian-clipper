@@ -164,6 +164,30 @@ body.obsidian-region-picker-active {
 			cursor: default !important;
 		}
 
+		&#obsidian-region-read {
+			padding: 0 8px !important;
+			color: #e5e5e5 !important;
+
+			svg {
+				color: #e5e5e5 !important;
+				path, line, rect {
+					color: #e5e5e5 !important;
+				}
+			}
+
+			@media (hover: hover) {
+				&:hover:not(:disabled) {
+					color: white !important;
+					svg {
+						color: white !important;
+						path, line, rect {
+							color: white !important;
+						}
+					}
+				}
+			}
+		}
+
 		&#obsidian-region-clear {
 			padding: 0 8px !important;
 		}
@@ -178,6 +202,18 @@ body.obsidian-region-picker-active {
 					background-color: #A68AF9 !important;
 				}
 			}
+		}
+	}
+}
+
+@media (max-width: 500px) {
+	.obsidian-region-picker-menu {
+		button#obsidian-region-read {
+			padding: 0 !important;
+		}
+
+		.obsidian-region-btn-label {
+			display: none !important;
 		}
 	}
 }

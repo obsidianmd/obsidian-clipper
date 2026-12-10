@@ -323,6 +323,17 @@ function setupMessageListeners() {
 			if (msgTabId === undefined || msgTabId === currentTabId) {
 				debouncedRegionRefresh();
 			}
+		} else if (request.action === "readerModeChanged") {
+			const msgTabId = request.tabId ?? sender.tab?.id;
+			if (msgTabId === undefined || msgTabId === currentTabId) {
+				const isActive = Boolean(request.isActive);
+				setReaderButtonState(isActive);
+				if (isActive) {
+					updateRegionPickerModeUI(false);
+					updateRegionSelectionBanner(0);
+					debouncedRegionRefresh();
+				}
+			}
 		}
 	});
 }
@@ -480,6 +491,32 @@ function setupEventListeners(tabId: number) {
 		regionPickerModeButton.addEventListener('click', (e) => {
 			e.preventDefault();
 			toggleRegionPickerMode(tabId);
+		});
+	}
+
+	const readRegionButton = document.getElementById('region-read-btn');
+	if (readRegionButton) {
+		readRegionButton.addEventListener('click', async () => {
+			try {
+				const response = await browser.runtime.sendMessage({
+					action: "sendMessageToTab",
+					tabId: tabId,
+					message: { action: "openPickedRegionInReader" }
+				}) as { success?: boolean; error?: string } | undefined;
+				if (response?.success) {
+					setReaderButtonState(true);
+					updateRegionSelectionBanner(0);
+					if (!isSidePanel && !isIframe) {
+						window.close();
+					} else {
+						memoizedExtractPageContent.clear();
+						memoizedCompileTemplate.clear();
+						await refreshFields(tabId, { checkTemplateTriggers: false, rebuildSkeleton: false });
+					}
+				}
+			} catch (error) {
+				console.error('Error opening picked region in reader mode:', error);
+			}
 		});
 	}
 

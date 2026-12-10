@@ -4,6 +4,7 @@ import { addBrowserClassToHtml } from './browser-detection';
 
 export interface RegionPickerCallbacks {
 	onClip?: () => void | Promise<void>;
+	onRead?: () => void | Promise<void>;
 	onCopyMarkdown?: () => Promise<boolean>;
 	onExit?: () => void;
 	onSelectionChange?: (count: number) => void;
@@ -257,6 +258,31 @@ function renderMenu(): void {
 			void confirmAndClip();
 		});
 		menuElement.appendChild(clipBtn);
+
+		const readBtn = document.createElement('button');
+		readBtn.id = 'obsidian-region-read';
+		readBtn.type = 'button';
+		const readLabel = count === 1 ? 'Read region (R)' : `Read ${count} regions (R)`;
+		readBtn.title = readLabel;
+		readBtn.setAttribute('aria-label', readLabel);
+		readBtn.appendChild(createSVG({
+			width: '16',
+			height: '16',
+			viewBox: '0 0 24 24',
+			className: 'lucide lucide-book-open',
+			paths: [
+				'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z',
+				'M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+			],
+		}));
+		const readBtnText = document.createElement('span');
+		readBtnText.className = 'obsidian-region-btn-label';
+		readBtnText.textContent = 'Read';
+		readBtn.appendChild(readBtnText);
+		bindActionButton(readBtn, () => {
+			void confirmAndRead();
+		});
+		menuElement.appendChild(readBtn);
 
 		const expandBtn = document.createElement('button');
 		expandBtn.id = 'obsidian-region-expand';
@@ -523,6 +549,14 @@ async function confirmAndClip(): Promise<void> {
 	await callbacks.onClip?.();
 }
 
+async function confirmAndRead(): Promise<void> {
+	if (selectedElements.length === 0 && hoveredElement && !hoveredCrossOrigin) {
+		toggleSelectElement(hoveredElement);
+	}
+	if (selectedElements.length === 0) return;
+	await callbacks.onRead?.();
+}
+
 function cancelAndExit(): void {
 	const snapshotChanged =
 		sessionSnapshot.length !== selectedElements.length ||
@@ -605,6 +639,13 @@ function handleKeyDown(e: KeyboardEvent): void {
 		e.preventDefault();
 		e.stopImmediatePropagation();
 		void confirmAndClip();
+		return;
+	}
+
+	if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'r' || e.key === 'R')) {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		void confirmAndRead();
 		return;
 	}
 

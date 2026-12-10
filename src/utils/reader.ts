@@ -41,7 +41,7 @@ const VIEWPORT = 'width=device-width, initial-scale=1, maximum-scale=1';
 import { ReaderSettings } from '../types/types';
 import { wireTranscript } from './reader-transcript';
 
-interface ReaderContent {
+export interface ReaderContent {
 	content: string;
 	title?: string;
 	author?: string;
@@ -50,6 +50,8 @@ interface ReaderContent {
 	wordCount?: number;
 	parseTime?: number;
 	extractorType?: string;
+	isRegion?: boolean;
+	regionCount?: number;
 }
 
 export class Reader {
@@ -65,16 +67,7 @@ export class Reader {
 
 	// Pre-extracted content to skip Defuddle re-extraction in Reader.apply.
 	// Set this before calling apply() to use already-extracted content.
-	static preExtractedContent: {
-		content: string;
-		title?: string;
-		author?: string;
-		published?: string;
-		domain?: string;
-		wordCount?: number;
-		parseTime?: number;
-		extractorType?: string;
-	} | null = null;
+	static preExtractedContent: ReaderContent | null = null;
 
 	/**
 	 * Helper function to create SVG elements
@@ -2007,7 +2000,8 @@ export class Reader {
 			// Safari/Firefox block canvas font metrics, so the font-availability
 			// probe must fall back to the Font Loading API on those browsers.
 			this.fontProbeBlocked = ['safari', 'mobile-safari', 'ipad-os', 'orion', 'firefox', 'firefox-mobile'].includes(browserType);
-			if (isYouTube) {
+			const isRegionPreExtracted = Boolean(this.preExtractedContent?.isRegion);
+			if (isYouTube && !isRegionPreExtracted) {
 				const videoElement = doc.querySelector('video');
 				if (videoElement) {
 					videoTimestamp = Math.floor(videoElement.currentTime);
@@ -2027,15 +2021,21 @@ export class Reader {
 			let main: HTMLElement;
 			let footer: HTMLElement;
 
-			// Flatten shadow DOM before cloning (cloneNode doesn't copy shadow DOM)
-			await flattenShadowDomUtil(doc);
+			// Skip shadow DOM flattening and document cloning when content is pre-extracted
+			let contentPromise: Promise<ReaderContent>;
+			if (this.preExtractedContent) {
+				contentPromise = this.extractContent(doc);
+			} else {
+				// Flatten shadow DOM before cloning (cloneNode doesn't copy shadow DOM)
+				await flattenShadowDomUtil(doc);
 
-			// Clone document and start Defuddle before the view transition
-			// so content extraction runs during the crossfade animation
-			const docClone = doc.cloneNode(true) as Document;
-			docClone.getElementById('obsidian-clipper-container')?.remove();
-			Object.defineProperty(docClone, 'URL', { value: doc.URL, configurable: true });
-			const contentPromise = this.extractContent(docClone);
+				// Clone document and start Defuddle before the view transition
+				// so content extraction runs during the crossfade animation
+				const docClone = doc.cloneNode(true) as Document;
+				docClone.getElementById('obsidian-clipper-container')?.remove();
+				Object.defineProperty(docClone, 'URL', { value: doc.URL, configurable: true });
+				contentPromise = this.extractContent(docClone);
+			}
 
 			// Use view transition for smooth crossfade into reader mode
 			// Skip on the reader page where we're already in reader context
@@ -2087,7 +2087,7 @@ export class Reader {
 			// Remove stylesheet links and style tags, except reader and extension styles
 			const styleElements = head.querySelectorAll('link[rel="stylesheet"], link[as="style"], style');
 			styleElements.forEach(el => {
-				if (el.id === 'obsidian-reader-styles') return;
+				if (el.id === 'obsidian-reader-styles' || el.id === 'obsidian-highlighter-stylesheet') return;
 				// Preserve extension-injected styles (clipper, highlighter)
 				if (el instanceof HTMLStyleElement && el.textContent?.includes('obsidian-clipper')) return;
 				el.remove();
@@ -2251,7 +2251,7 @@ export class Reader {
 			}
 
 			// Now await content extraction and populate the page
-			const { content, title, author, published, domain, extractorType, wordCount, parseTime } = await contentPromise;
+			const { content, title, author, published, domain, extractorType, wordCount, parseTime, isRegion, regionCount } = await contentPromise;
 
 			// If reader was toggled off while waiting, abort
 			if (!this.isActive) return;
@@ -2265,7 +2265,7 @@ export class Reader {
 				return;
 			}
 
-			this.populateArticle(doc, main, article, { content, title, author, published, domain, wordCount, parseTime });
+			this.populateArticle(doc, main, article, { content, title, author, published, domain, wordCount, parseTime, isRegion, regionCount });
 
 			// Use the Defuddle-extracted title (article title only) instead of
 			// document.title (which often includes the site name suffix).
@@ -2273,7 +2273,7 @@ export class Reader {
 
 			// On YouTube, replace the Defuddle-generated iframe with the
 			// preserved native video element, or fall back to embed
-			if (isYouTube) {
+			if (isYouTube && !isRegion) {
 				const iframe = article.querySelector('iframe[src*="youtube.com/embed/"]') as HTMLIFrameElement;
 				if (iframe && youtubeVideoElement) {
 					// Use the original video element instead of an iframe
@@ -2358,6 +2358,10 @@ export class Reader {
 
 			if (extractorType) {
 				doc.documentElement.setAttribute('data-reader-extractor', extractorType);
+			}
+
+			if (isRegion) {
+				window.scrollTo(0, 0);
 			}
 
 			await this.initializeContentFeatures(doc, title);
@@ -2613,6 +2617,18 @@ export class Reader {
 			main.insertBefore(metadata, article);
 		}
 
+		if (content.isRegion) {
+			article.setAttribute('data-region-reader', 'true');
+			if (content.wordCount !== undefined) {
+				article.setAttribute('data-region-word-count', String(content.wordCount));
+			} else {
+				article.removeAttribute('data-region-word-count');
+			}
+		} else {
+			article.removeAttribute('data-region-reader');
+			article.removeAttribute('data-region-word-count');
+		}
+
 		// Article content
 		if (content.content) {
 			const contentParser = new DOMParser();
@@ -2627,6 +2643,7 @@ export class Reader {
 		if (footer) {
 			const footerItems = [
 				'Obsidian Reader',
+				content.isRegion ? getMessage('selectedRegionCount', String(content.regionCount || 1)) : '',
 				content.wordCount ? new Intl.NumberFormat().format(content.wordCount) + ' words' : '',
 				content.parseTime ? 'parsed in ' + new Intl.NumberFormat().format(content.parseTime) + ' ms' : '',
 			].filter(Boolean);
@@ -2705,9 +2722,10 @@ export class Reader {
 		main.appendChild(article);
 
 		this.populateArticle(doc, main, article, content);
+		if (content.title) hl().setPageTitle(content.title);
 
 		const host = doc.URL ? new URL(doc.URL).hostname : '';
-		if (host.includes('youtube.com') || host.includes('youtu.be')) {
+		if (!content.isRegion && (host.includes('youtube.com') || host.includes('youtu.be'))) {
 			const iframe = article.querySelector('iframe[src*="youtube.com/embed/"]') as HTMLIFrameElement;
 			if (iframe) {
 				await browser.runtime.sendMessage({
@@ -2727,6 +2745,10 @@ export class Reader {
 			(this.settings as any)[key] = value;
 			this.saveSettings();
 		});
+
+		if (content.isRegion) {
+			window.scrollTo(0, 0);
+		}
 
 		await this.initializeContentFeatures(doc, content.title);
 	}

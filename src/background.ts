@@ -431,7 +431,7 @@ browser.runtime.onMessage.addListener((request: unknown) => {
 
 browser.runtime.onMessage.addListener((request: unknown, sender: browser.Runtime.MessageSender, sendResponse: (response?: any) => void): true | undefined => {
 	if (typeof request === 'object' && request !== null) {
-		const typedRequest = request as { action: string; isActive?: boolean; hasHighlights?: boolean; tabId?: number; text?: string; section?: string; readerUrl?: string; url?: string; count?: number };
+		const typedRequest = request as { action: string; isActive?: boolean; hasHighlights?: boolean; tabId?: number; text?: string; section?: string; readerUrl?: string; url?: string; count?: number; readerContent?: any };
 
 		if (typedRequest.action === 'loadContentScriptForHighlights') {
 			const tabId = sender.tab?.id;
@@ -569,6 +569,8 @@ browser.runtime.onMessage.addListener((request: unknown, sender: browser.Runtime
 			if (tabId) {
 				readerModeState[tabId] = typedRequest.isActive;
 				debouncedUpdateContextMenu(tabId);
+				sendMessageToPopup(tabId, { action: "readerModeChanged", tabId, isActive: typedRequest.isActive });
+				browser.runtime.sendMessage({ action: "readerModeChanged", tabId, isActive: typedRequest.isActive }).catch(() => {});
 			}
 			if (typedRequest.isActive === true) {
 				incrementStat('readerMode', undefined, undefined, sender.tab.url, sender.tab.title)
@@ -679,6 +681,21 @@ browser.runtime.onMessage.addListener((request: unknown, sender: browser.Runtime
 				// Page may have reloaded before responding (reader restore)
 				sendResponse({ success: true, isActive: false });
 			});
+			return true;
+		}
+
+		if (typedRequest.action === "openRegionInReader") {
+			const tabId = typedRequest.tabId || sender.tab?.id;
+			if (!tabId || !typedRequest.readerContent) {
+				sendResponse({ success: false, error: 'Missing tabId or readerContent' });
+				return true;
+			}
+			openRegionInReaderInTab(tabId, typedRequest.readerContent)
+				.then(sendResponse)
+				.catch((error) => {
+					console.error('Error opening region in reader mode:', error);
+					sendResponse({ success: false, error: error instanceof Error ? error.message : String(error) });
+				});
 			return true;
 		}
 
@@ -888,6 +905,7 @@ browser.runtime.onMessage.addListener((request: unknown, sender: browser.Runtime
 			typedRequest.action === "getRegionPickerMode" ||
 			typedRequest.action === "toggleRegionPickerMode" ||
 			typedRequest.action === "openClipperForRegion" ||
+			typedRequest.action === "openRegionInReader" ||
 			typedRequest.action === "openObsidianUrl") {
 			return true;
 		}
@@ -1232,6 +1250,24 @@ async function toggleReaderModeInTab(tabId: number): Promise<{ success?: boolean
 	if (response?.success) {
 		readerModeState[tabId] = response.isActive ?? false;
 		debouncedUpdateContextMenu(tabId);
+	}
+	return response;
+}
+
+async function openRegionInReaderInTab(tabId: number, readerContent: any): Promise<{ success?: boolean; isActive?: boolean; error?: string }> {
+	await ensureContentScriptLoadedInBackground(tabId);
+	await injectReaderScript(tabId);
+	const response = await browser.tabs.sendMessage(tabId, {
+		action: "openRegionReaderMode",
+		readerContent,
+	}) as { success?: boolean; isActive?: boolean; error?: string };
+	if (response?.success) {
+		readerModeState[tabId] = response.isActive ?? true;
+		regionPickerModeState[tabId] = false;
+		debouncedUpdateContextMenu(tabId);
+		const isActive = readerModeState[tabId];
+		await sendMessageToPopup(tabId, { action: "readerModeChanged", tabId, isActive });
+		browser.runtime.sendMessage({ action: "readerModeChanged", tabId, isActive }).catch(() => {});
 	}
 	return response;
 }
