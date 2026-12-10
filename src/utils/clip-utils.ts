@@ -6,8 +6,15 @@ import { setElementHTML } from './dom-utils';
 export function parseForClip(doc: Document) {
 	const readerArticle = doc.querySelector('.obsidian-reader-active .obsidian-reader-content article');
 	if (readerArticle) {
-		const readerDoc = doc.implementation.createHTMLDocument();
 		const originalHtml = readerArticle.getAttribute('data-original-html');
+		if (readerArticle.getAttribute('data-region-reader') === 'true' && originalHtml) {
+			const title = doc.querySelector('.obsidian-reader-content main > h1, .obsidian-reader-content h1')?.textContent?.trim() || doc.title || '';
+			return {
+				content: originalHtml,
+				title,
+			};
+		}
+		const readerDoc = doc.implementation.createHTMLDocument();
 		if (originalHtml) {
 			setElementHTML(readerDoc.body, originalHtml);
 		} else {

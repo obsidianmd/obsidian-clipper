@@ -96,6 +96,20 @@
 			margin: 0 auto;
 			max-width: 100%;
 		}
+		article[data-region-reader="true"] {
+			svg {
+				max-width: 100%;
+				height: auto;
+			}
+			.image-wrapper {
+				max-width: 100%;
+			}
+			.obsidian-reader-region + .obsidian-reader-region {
+				margin-top: 1.5em;
+				padding-top: 1.5em;
+				border-top: 1px solid var(--background-modifier-border);
+			}
+		}
 	}
 
 	.metadata {

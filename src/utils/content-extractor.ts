@@ -46,6 +46,9 @@ function normalizeText(html: string): string {
 interface ContentResponse {
 	content: string;
 	selectedHtml: string;
+	pickedRegionHtml?: string;
+	pickedRegionCount?: number;
+	pickedRegionWordCount?: number;
 	extractedContent: ExtractedContent;
 	schemaOrgData: any;
 	fullHtml: string;
@@ -76,7 +79,7 @@ async function sendExtractRequest(tabId: number): Promise<ContentResponse> {
 		throw new Error(response.error);
 	}
 
-	if (response && response.content) {
+	if (response && (response.content || response.selectedHtml || response.pickedRegionHtml)) {
 		// Ensure highlights are of the correct type
 		if (response.highlights && Array.isArray(response.highlights)) {
 			response.highlights = response.highlights.map((highlight: string | AnyHighlightData) => {
@@ -141,19 +144,37 @@ export async function initializePageContent(
 	site: string,
 	wordCount: number,
 	language: string,
-	metaTags: { name?: string | null; property?: string | null; content: string | null }[]
+	metaTags: { name?: string | null; property?: string | null; content: string | null }[],
+	pickedRegionHtml: string = '',
+	pickedRegionWordCount: number = 0
 ) {
 	try {
 		currentUrl = currentUrl.replace(/#:~:text=[^&]+(&|$)/, '');
 
 		let selectedMarkdown = '';
 		if (selectedHtml) {
-			content = selectedHtml;
 			selectedMarkdown = createMarkdownContent(selectedHtml, currentUrl);
 		}
 
-		// Process highlights after getting the base content
-		if (generalSettings.highlighterEnabled && generalSettings.highlightBehavior !== 'no-highlights' && highlights && highlights.length > 0) {
+		let effectiveWordCount = wordCount;
+		if (pickedRegionHtml) {
+			content = pickedRegionHtml;
+			if (pickedRegionWordCount > 0) {
+				effectiveWordCount = pickedRegionWordCount;
+			}
+		} else if (selectedHtml) {
+			content = selectedHtml;
+		}
+
+		// Process highlights after getting the base content.
+		// Never let replace-content overwrite an explicit picked region.
+		if (
+			generalSettings.highlighterEnabled &&
+			generalSettings.highlightBehavior !== 'no-highlights' &&
+			highlights &&
+			highlights.length > 0 &&
+			!(pickedRegionHtml && generalSettings.highlightBehavior === 'replace-content')
+		) {
 			content = processHighlights(content, highlights);
 		}
 
@@ -176,7 +197,7 @@ export async function initializePageContent(
 			published,
 			site,
 			language,
-			wordCount,
+			wordCount: effectiveWordCount,
 			selection: selectedMarkdown,
 			selectionHtml: selectedHtml,
 			highlights: highlights.length > 0 ? JSON.stringify(highlightsData) : '',

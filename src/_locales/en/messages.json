@@ -92,6 +92,9 @@
 	"chooseTemplateFile": {
 		"message": "Choose template file"
 	},
+	"clear": {
+		"message": "Clear"
+	},
 	"clipBehavior": {
 		"message": "Clip behavior"
 	},
@@ -122,6 +125,9 @@
 	},
 	"commandQuickClip": {
 		"message": "Quick clip"
+	},
+	"commandSelectRegion": {
+		"message": "Select region to clip"
 	},
 	"commandToggleHighlighter": {
 		"message": "Toggle highlighter"
@@ -185,6 +191,9 @@
 	},
 	"disableReader": {
 		"message": "Turn off reader"
+	},
+	"disableRegionPicker": {
+		"message": "Exit region selector"
 	},
 	"done": {
 		"message": "Done"
@@ -332,6 +341,9 @@
 	},
 	"failedToSaveProvider": {
 		"message": "Failed to save provider. Please try again."
+	},
+	"failedToToggleRegionPicker": {
+		"message": "Failed to toggle region selector."
 	},
 	"feedback": {
 		"message": "Feedback"
@@ -896,6 +908,9 @@
 	"replaceContent": {
 		"message": "Replace the page content"
 	},
+	"reselectRegion": {
+		"message": "Reselect"
+	},
 	"reset": {
 		"message": "Reset"
 	},
@@ -935,8 +950,14 @@
 	"selectProvider": {
 		"message": "Select a provider"
 	},
+	"selectRegion": {
+		"message": "Select region"
+	},
 	"selectTemplateToExport": {
 		"message": "Please select a template to export."
+	},
+	"selectedRegionCount": {
+		"message": "Selected region ($1)"
 	},
 	"settings": {
 		"message": "Settings"

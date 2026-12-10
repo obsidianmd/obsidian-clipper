@@ -22,6 +22,10 @@
 					data-i18n-title="highlightPage">
 					<i data-lucide="highlighter"></i>
 				</a>
+				<a href="#" id="region-picker-mode" class="clickable-icon"
+					data-i18n-title="selectRegion">
+					<i data-lucide="box-select"></i>
+				</a>
 				<a href="#" id="reader-mode" class="clickable-icon"
 					data-i18n-title="reader">
 					<i data-lucide="book-open"></i>
@@ -45,6 +49,14 @@
 			</div>
 			<div class="metadata-properties"></div>
 			<div id="note-content-container">
+				<div id="region-selection-banner" class="region-selection-banner" style="display: none;">
+					<span id="region-selection-label"></span>
+					<div class="region-selection-actions">
+						<button type="button" id="region-read-btn" class="region-banner-btn" data-i18n="read" data-i18n-title="enableReader">Read</button>
+						<button type="button" id="region-reselect-btn" class="region-banner-btn" data-i18n="reselectRegion">Reselect</button>
+						<button type="button" id="region-clear-btn" class="region-banner-btn" data-i18n="clear">Clear</button>
+					</div>
+				</div>
 				<textarea id="note-content-field" rows="4" data-i18n="notesAboutPage"></textarea>
 			</div>
 			<div class="clipper-footer">

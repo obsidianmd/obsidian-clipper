@@ -128,8 +128,44 @@
 	#note-content-container {
 		border-top: 1px solid var(--divider-color);
 		display: flex;
+		flex-direction: column;
 		flex-grow: 1;
+		.region-selection-banner {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			padding: 6px var(--popup-padding);
+			background-color: var(--background-secondary);
+			border-bottom: 1px solid var(--divider-color);
+			font-size: var(--font-ui-smaller);
+			color: var(--text-muted);
+			.region-selection-actions {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+			}
+			.region-banner-btn {
+				appearance: none;
+				border: 1px solid var(--background-modifier-border);
+				background-color: var(--background-primary);
+				color: var(--text-normal);
+				border-radius: var(--radius-s);
+				padding: 2px 8px;
+				font-size: var(--font-ui-smaller);
+				font-weight: 500;
+				height: auto;
+				min-height: 0;
+				line-height: 1.4;
+				cursor: pointer;
+				&:hover {
+					background-color: var(--background-modifier-hover);
+				}
+			}
+		}
 		#note-content-field {
+			flex-grow: 1;
 			background-color: transparent;
 			border-radius: 0;
 			border: none;
@@ -322,13 +358,16 @@
 
 #template-container {
 	flex-grow: 1;
+	min-width: 0;
 	select {
 		width: 100%;
+		text-overflow: ellipsis;
 	}
 }
 
 .has-error {
 	#highlighter-mode,
+	#region-picker-mode,
 	#embedded-mode,
 	#reader-mode,
 	#show-variables,
