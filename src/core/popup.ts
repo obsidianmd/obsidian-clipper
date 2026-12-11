@@ -434,6 +434,16 @@ function setupEventListeners(tabId: number) {
 		});
 	}
 
+	// Ctrl/Cmd+Enter runs the main action from anywhere in the popup, including after editing fields
+	document.addEventListener('keydown', (e) => {
+		if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+		if (e.isComposing || e.repeat) return;
+		const clipButton = document.getElementById('clip-btn') as HTMLButtonElement | null;
+		if (!clipButton || clipButton.disabled) return;
+		e.preventDefault();
+		clipButton.click();
+	});
+
 	const highlighterModeButton = document.getElementById('highlighter-mode');
 	if (highlighterModeButton) {
 		highlighterModeButton.addEventListener('click', () => toggleHighlighterMode(tabId));
