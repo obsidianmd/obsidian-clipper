@@ -195,6 +195,44 @@ describe('Template diagnostics', () => {
 	});
 });
 
+describe('Template value limits', () => {
+	// Larger than Knap's default maxValueLength (5,000,000 characters).
+	const oversizedHtml = `<html>${'x'.repeat(5_000_001)}</html>`;
+	const variables = {
+		'{{title}}': 'Example video',
+		'{{fullHtml}}': oversizedHtml,
+	};
+
+	test('renders fields that do not reference an oversized page variable', async () => {
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+		try {
+			await expect(compileTemplate(0, '{{title}}', variables, 'https://example.com'))
+				.resolves.toBe('Example video');
+			await expect(compileTemplate(0, 'Clippings', variables, 'https://example.com'))
+				.resolves.toBe('Clippings');
+			expect(errorSpy).not.toHaveBeenCalled();
+		} finally {
+			errorSpy.mockRestore();
+		}
+	});
+
+	test('still enforces the limit for fields that reference the oversized variable', async () => {
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+		try {
+			await expect(compileTemplate(0, '{{title}} {{fullHtml}}', variables, 'https://example.com'))
+				.resolves.toBe('');
+			expect(errorSpy).toHaveBeenCalledWith(
+				'Template compilation errors:',
+				expect.stringContaining('maxValueLength'),
+			);
+		} finally {
+			errorSpy.mockRestore();
+		}
+	});
+});
+
 describe('Schema array compatibility', () => {
 	const variables = {
 		'{{schema:@Movie:director}}': JSON.stringify([{ name: 'Nolan' }, { name: 'Villeneuve' }]),
