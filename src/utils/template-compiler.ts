@@ -2,7 +2,7 @@
 // This module provides the main entry point for template compilation,
 // integrating the AST-based renderer with the variable processors.
 
-import { createEngine } from 'knap';
+import { createEngine, parse } from 'knap';
 import { clipperFilters, type ClipperTemplateContext } from './filters';
 import { processSimpleVariable } from './variables/simple';
 import { processSelector, resolveSelector } from './variables/selector';
@@ -187,6 +187,44 @@ async function restoreDeferredTemplates(
 	return output;
 }
 
+function collectIdentifierNames(node: unknown, names: Set<string>): void {
+	if (Array.isArray(node)) {
+		for (const child of node) collectIdentifierNames(child, names);
+		return;
+	}
+	if (!node || typeof node !== 'object') return;
+	const record = node as Record<string, unknown>;
+	if (record.type === 'identifier' && typeof record.name === 'string') {
+		const name = record.name.trim();
+		names.add(name);
+		if (Array.isArray(record.path) && typeof record.path[0] === 'string') {
+			names.add(record.path[0]);
+		}
+	}
+	for (const value of Object.values(record)) collectIdentifierNames(value, names);
+}
+
+/**
+ * Knap checks the combined size of every variable before rendering, so a large
+ * page variable such as `fullHtml` would empty every field, even fields that
+ * never use it. Only pass the variables the template can reference; values the
+ * template does use are still checked against Knap's limits.
+ */
+function pickReferencedVariables(template: string, variables: Record<string, any>): Record<string, any> {
+	const parsed = parse(template);
+	if (parsed.errors.length > 0) return variables;
+
+	const names = new Set<string>();
+	collectIdentifierNames(parsed.ast, names);
+
+	const referenced: Record<string, any> = {};
+	for (const key of Object.keys(variables)) {
+		const name = key.startsWith('{{') && key.endsWith('}}') ? key.slice(2, -2) : key;
+		if (names.has(name)) referenced[key] = variables[key];
+	}
+	return referenced;
+}
+
 /**
  * A function that processes a selector match string and returns the result.
  * Used to inject different selector implementations (browser vs CLI).
@@ -241,7 +279,7 @@ export async function compileTemplate(
 
 	const result = await engine.render(deferred.template, {
 		variables: {
-			...variables,
+			...pickReferencedVariables(deferred.template, variables),
 			...deferred.variables,
 		},
 		context: { tabId, currentUrl },
