@@ -373,6 +373,22 @@ describe('generateFrontmatter', () => {
 		expect(result).toContain('empty:\n');
 	});
 
+	test('keeps multiline text on one YAML line and preserves line endings', () => {
+		const result = generateFrontmatter([
+			{ name: 'description', value: 'Talk\n\nSpeaker: "Ada"\r\nNotes\rEnd' },
+			{ name: 'author', value: 'Bob' },
+		]);
+		expect(result).toBe('---\ndescription: "Talk\\n\\nSpeaker: \\"Ada\\"\\r\\nNotes\\rEnd"\nauthor: "Bob"\n---\n');
+	});
+
+	test('escapes line breaks inside individual multitext items', () => {
+		const result = generateFrontmatter(
+			[{ name: 'aliases', value: JSON.stringify(['First\n---\nLast', 'Next']) }],
+			{ aliases: 'multitext' }
+		);
+		expect(result).toBe('---\naliases:\n  - "First\\n---\\nLast"\n  - "Next"\n---\n');
+	});
+
 	test('escapes double quotes in text values', () => {
 		const result = generateFrontmatter([
 			{ name: 'quote', value: 'she said "hello"' },

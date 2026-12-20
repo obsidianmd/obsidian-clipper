@@ -138,6 +138,14 @@ export function addSchemaOrgDataToVariables(schemaData: any, variables: Record<s
 // Frontmatter generation
 // ---------------------------------------------------------------------------
 
+function quoteFrontmatterValue(value: string): string {
+	// JSON escapes keep multiline values on one YAML line without folding line breaks.
+	if (/[\r\n]/.test(value)) {
+		return JSON.stringify(value);
+	}
+	return `"${escapeDoubleQuotes(value)}"`;
+}
+
 /**
  * Generate YAML frontmatter from compiled properties.
  * Property types are passed in as a map rather than read from browser storage.
@@ -177,7 +185,7 @@ export function generateFrontmatter(
 				if (items.length > 0) {
 					frontmatter += '\n';
 					items.forEach(item => {
-						frontmatter += `  - "${escapeDoubleQuotes(item)}"\n`;
+						frontmatter += `  - ${quoteFrontmatterValue(item)}\n`;
 					});
 				} else {
 					frontmatter += '\n';
@@ -199,7 +207,7 @@ export function generateFrontmatter(
 				frontmatter += property.value.trim() !== '' ? ` ${property.value}\n` : '\n';
 				break;
 			default:
-				frontmatter += property.value.trim() !== '' ? ` "${escapeDoubleQuotes(property.value)}"\n` : '\n';
+				frontmatter += property.value.trim() !== '' ? ` ${quoteFrontmatterValue(property.value)}\n` : '\n';
 		}
 	}
 	frontmatter += '---\n';
