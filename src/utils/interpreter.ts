@@ -192,10 +192,18 @@ export async function sendToLLM(promptContext: string, content: string, promptVa
 			};
 			headers = {
 				...headers,
-				'HTTP-Referer': 'https://obsidian.md/',
-				'X-Title': 'Obsidian Web Clipper',
 				'Authorization': `Bearer ${provider.apiKey}`
 			};
+			// HTTP-Referer / X-Title are OpenRouter attribution headers. Send them
+			// only to OpenRouter: other OpenAI-compatible APIs (e.g. Mistral) don't
+			// whitelist them in the CORS preflight, so the browser blocks the request (#1028).
+			if (provider.baseUrl.includes('openrouter.ai')) {
+				headers = {
+					...headers,
+					'HTTP-Referer': 'https://obsidian.md/',
+					'X-Title': 'Obsidian Web Clipper'
+				};
+			}
 		}
 
 		debugLog('Interpreter', `Sending request to ${provider.name} API:`, requestBody);
