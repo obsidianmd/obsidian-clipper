@@ -30,6 +30,7 @@ export const tabs = {
 
 export const i18n = {
 	getMessage: (key: string) => key,
+	getUILanguage: () => 'en',
 };
 
 export default {

@@ -5,6 +5,7 @@ import DOMPurify from 'dompurify';
 
 // Import dayjs locales that match our supported languages
 import 'dayjs/locale/ar';
+import 'dayjs/locale/bn';
 import 'dayjs/locale/ca';
 import 'dayjs/locale/cs';
 import 'dayjs/locale/da';
@@ -21,19 +22,23 @@ import 'dayjs/locale/hu';
 import 'dayjs/locale/id';
 import 'dayjs/locale/it';
 import 'dayjs/locale/ja';
+import 'dayjs/locale/km';
 import 'dayjs/locale/ko';
 import 'dayjs/locale/nb';
 import 'dayjs/locale/nl';
 import 'dayjs/locale/pl';
 import 'dayjs/locale/pt';
+import 'dayjs/locale/pt-br';
 import 'dayjs/locale/ro';
 import 'dayjs/locale/ru';
+import 'dayjs/locale/sk';
 import 'dayjs/locale/sv';
 import 'dayjs/locale/th';
 import 'dayjs/locale/tl-ph';
 import 'dayjs/locale/tr';
 import 'dayjs/locale/uk';
 import 'dayjs/locale/vi';
+import 'dayjs/locale/zh-cn';
 import 'dayjs/locale/zh-tw';
 import 'dayjs/locale/zh';
 
@@ -127,14 +132,22 @@ export async function setLanguage(language: string): Promise<void> {
 
 // Helper function to match browser language to available languages
 export function matchBrowserLanguage(): string {
-	const browserLang = browser.i18n.getUILanguage().toLowerCase().split('-')[0]; // Get base language code
+	const normalized = browser.i18n.getUILanguage().toLowerCase().replace(/-/g, '_');
+	const baseLang = normalized.split('_')[0];
 	const availableLangs = getAvailableLanguages()
 		.map(lang => lang.code)
 		.filter(code => code !== ''); // Exclude system default option
 
-	// If browser language matches an available language, use it
-	if (availableLangs.includes(browserLang)) {
-		return browserLang;
+	// Prefer an exact regional match (e.g. pt-BR -> pt_BR, zh-CN -> zh_CN, zh-TW -> zh_TW)
+	const exactMatch = availableLangs.find(code => code.toLowerCase() === normalized);
+	if (exactMatch) {
+		return exactMatch;
+	}
+
+	// Fall back to base language match (e.g. es-MX -> es, pt-PT -> pt)
+	const baseMatch = availableLangs.find(code => code.toLowerCase() === baseLang);
+	if (baseMatch) {
+		return baseMatch;
 	}
 
 	// Otherwise default to English
