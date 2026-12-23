@@ -9,6 +9,7 @@ import { setPageUrl, setPageTitle, updatePageDomainSettings, getHighlights, repo
 import { throttle } from '../utils/throttle';
 import { loadSettings } from '../utils/storage-utils';
 import Defuddle from 'defuddle';
+import { resolveEmbeddedFrameContent } from '../utils/embedded-frame';
 
 type MessageListener = (request: any, sender: any, sendResponse: (response?: any) => void) => true | undefined;
 let readerPageMessageListener: MessageListener | null = null;
@@ -47,8 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 		const parsedDoc = parser.parseFromString(html, 'text/html');
 		Object.defineProperty(parsedDoc, 'URL', { value: url, configurable: true });
 
-		const defuddle = new Defuddle(parsedDoc, { url, fetch: proxyFetchAsResponse });
-		const result = await defuddle.parseAsync();
+		const result = await extractReaderContent(parsedDoc, url);
 
 		if (!result.content) {
 			throw new Error('Could not extract article content');
@@ -174,6 +174,31 @@ async function proxyFetch(url: string): Promise<{ text: string; finalUrl: string
 	return { text: result.text, finalUrl: result.finalUrl || url };
 }
 
+async function fetchReaderFrame(
+	url: string
+): Promise<{ html: string; finalUrl: string } | null> {
+	try {
+		const { text, finalUrl } = await proxyFetch(url);
+		return { html: text, finalUrl };
+	} catch {
+		return null;
+	}
+}
+
+async function extractReaderContent(parsedDoc: Document, url: string) {
+	const defuddle = new Defuddle(
+		parsedDoc,
+		{ url, fetch: proxyFetchAsResponse }
+	);
+	const wrapperResult = await defuddle.parseAsync();
+	const resolved = await resolveEmbeddedFrameContent(
+		parsedDoc,
+		wrapperResult,
+		fetchReaderFrame
+	);
+	return resolved.result;
+}
+
 // --- Redirect helpers ---
 
 // Detect redirect URL from small HTML pages (meta refresh or JS redirect)
@@ -219,8 +244,7 @@ async function loadArticle(newUrl: string) {
 		const parsedDoc = parser.parseFromString(html, 'text/html');
 		Object.defineProperty(parsedDoc, 'URL', { value: newUrl, configurable: true });
 
-		const defuddle = new Defuddle(parsedDoc, { url: newUrl, fetch: proxyFetchAsResponse });
-		const result = await defuddle.parseAsync();
+		const result = await extractReaderContent(parsedDoc, newUrl);
 
 		if (!result.content) {
 			throw new Error('Could not extract article content');
