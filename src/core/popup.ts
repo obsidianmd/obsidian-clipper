@@ -23,6 +23,7 @@ import { sanitizeFileName } from '../utils/string-utils';
 import { saveFile } from '../utils/file-utils';
 import { translatePage, getMessage, setupLanguageAndDirection } from '../utils/i18n';
 import { formatPropertyValue } from '../utils/shared';
+import { createEditedFields, setEditedFieldsPage, keepEditedValue } from '../utils/edited-fields';
 
 interface ReaderModeResponse {
 	success: boolean;
@@ -35,6 +36,7 @@ let templates: Template[] = [];
 let currentVariables: { [key: string]: string } = {};
 let currentTabId: number | undefined;
 let lastSelectedVault: string | null = null;
+const editedFields = createEditedFields();
 
 const isSidePanel = window.location.pathname.includes('side-panel.html');
 const urlParams = new URLSearchParams(window.location.search);
@@ -427,6 +429,7 @@ function setupEventListeners(tabId: number) {
 	const noteNameField = document.getElementById('note-name-field') as HTMLTextAreaElement;
 	if (noteNameField) {
 		noteNameField.addEventListener('input', () => adjustNoteNameHeight(noteNameField));
+		noteNameField.addEventListener('input', () => editedFields.values.set(noteNameField.id, noteNameField.value));
 		noteNameField.addEventListener('keydown', function(e) {
 			if (e.key === 'Enter' && !e.shiftKey) {
 				e.preventDefault();
@@ -825,6 +828,9 @@ function buildTemplateFieldsSkeleton(template: Template | null) {
 			inputElement.setAttribute('data-type', propertyType);
 			inputElement.setAttribute('data-template-value', property.value);
 			inputElement.type = propertyType === 'checkbox' ? 'checkbox' : 'text';
+			inputElement.addEventListener('input', () => {
+				editedFields.values.set(inputElement.id, inputElement.type === 'checkbox' ? inputElement.checked : inputElement.value);
+			});
 
 			metadataPropertyValue.appendChild(inputElement);
 
@@ -897,6 +903,9 @@ async function fillTemplateFieldValues(currentTabId: number, template: Template 
 
 	currentVariables = variables;
 
+	// Keep what the user typed when the same page is filled again
+	setEditedFieldsPage(editedFields, `${currentTabId}-${currentUrl}`);
+
 	if (!Array.isArray(template.properties)) return;
 
 	// Compile all templates in parallel
@@ -924,15 +933,15 @@ async function fillTemplateFieldValues(currentTabId: number, template: Template 
 		value = formatPropertyValue(value, propertyType, property.value);
 
 		if (propertyType === 'checkbox') {
-			inputElement.checked = value === 'true';
+			inputElement.checked = keepEditedValue(editedFields, property.name, value === 'true');
 		} else {
-			inputElement.value = value;
+			inputElement.value = keepEditedValue(editedFields, property.name, value);
 		}
 	}
 
 	const noteNameField = document.getElementById('note-name-field') as HTMLTextAreaElement;
 	if (noteNameField) {
-		noteNameField.value = formattedNoteName.trim();
+		noteNameField.value = keepEditedValue(editedFields, noteNameField.id, formattedNoteName.trim());
 		adjustNoteNameHeight(noteNameField);
 	}
 
@@ -1097,6 +1106,7 @@ function refreshPopup() {
 
 function handleTemplateChange(templateId: string) {
 	currentTemplate = templates.find(t => t.id === templateId) || templates[0];
+	editedFields.values.clear();
 	refreshFields(currentTabId!, { checkTemplateTriggers: false });
 }
 
