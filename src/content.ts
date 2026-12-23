@@ -410,8 +410,11 @@ declare global {
 	}
 
 	let highlighterCSSPromise: Promise<void> | null = null;
+	let highlighterCSSLink: HTMLLinkElement | null = null;
 	function ensureHighlighterCSS(): Promise<void> {
-		if (!highlighterCSSPromise) {
+		// Single-page sites can replace <head> on navigation and drop the
+		// stylesheet, so add it again when it is no longer in the page.
+		if (!highlighterCSSPromise || !highlighterCSSLink?.isConnected) {
 			highlighterCSSPromise = new Promise<void>((resolve) => {
 				const link = document.createElement('link');
 				link.rel = 'stylesheet';
@@ -419,6 +422,7 @@ declare global {
 				link.onload = () => resolve();
 				link.onerror = () => resolve();
 				(document.head || document.documentElement).appendChild(link);
+				highlighterCSSLink = link;
 			});
 		}
 		return highlighterCSSPromise;
