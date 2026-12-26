@@ -9,9 +9,11 @@ import { initializeIcons } from '../icons/icons';
 let draggedElement: HTMLElement | null = null;
 
 export function initializeDragAndDrop(): void {
+	const properties = document.getElementById('template-properties');
+	properties?.addEventListener('pointerdown', startPropertyTouchDrag);
 	const draggableLists = [
 		document.getElementById('template-list'),
-		document.getElementById('template-properties'),
+		properties,
 		document.getElementById('vault-list'),
 		document.getElementById('model-list')
 	];
@@ -24,6 +26,50 @@ export function initializeDragAndDrop(): void {
 			list.addEventListener('dragend', handleDragEnd);
 		}
 	});
+}
+
+function startPropertyTouchDrag(event: PointerEvent): void {
+	if (event.pointerType !== 'touch' || !event.isPrimary) return;
+	const list = event.currentTarget as HTMLElement;
+	const row = (event.target as Element).closest('.drag-handle')?.closest<HTMLElement>('.property-editor');
+	const propertyId = row?.dataset.id;
+	if (!row || row.parentElement !== list || !propertyId) return;
+
+	event.preventDefault();
+	list.setPointerCapture(event.pointerId);
+	const controller = new AbortController();
+	const { signal } = controller;
+
+	// Move only the preview until release so cancellation leaves the form and template intact.
+	list.addEventListener('pointermove', move => {
+		if (move.pointerId !== event.pointerId) return;
+		row.classList.add('dragging');
+		row.style.transform = `translateY(${move.clientY - event.clientY}px)`;
+	}, { signal });
+
+	const finish = (end: PointerEvent) => {
+		if (end.pointerId !== event.pointerId) return;
+		controller.abort();
+		row.classList.remove('dragging');
+		row.style.removeProperty('transform');
+		if (end.type !== 'pointerup' || row.parentElement !== list) return;
+
+		const bounds = list.getBoundingClientRect();
+		if (end.clientX < bounds.left || end.clientX > bounds.right ||
+			end.clientY < bounds.top || end.clientY > bounds.bottom) return;
+
+		const before = Array.from(list.children).find(other => {
+			if (other === row) return false;
+			const rect = other.getBoundingClientRect();
+			return end.clientY < rect.top + rect.height / 2;
+		}) ?? null;
+		if (before === row.nextElementSibling) return;
+		list.insertBefore(row, before);
+		handlePropertyReorder(propertyId, Array.from(list.children).indexOf(row));
+	};
+	list.addEventListener('pointerup', finish, { signal });
+	list.addEventListener('pointercancel', finish, { signal });
+	list.addEventListener('lostpointercapture', finish, { signal });
 }
 
 export function handleDragStart(e: DragEvent): void {

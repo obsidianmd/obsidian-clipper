@@ -48,6 +48,13 @@
 			z-index: 2;
 		}
 	}
+	.drag-handle {
+		touch-action: none;
+		@media (any-pointer: coarse) {
+			min-width: 1.5rem;
+			align-self: stretch;
+		}
+	}
 	.property-row {
 		display: flex;
 		flex-direction: row;
