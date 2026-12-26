@@ -245,6 +245,9 @@ const debouncedHighlightRefresh = debounce(() => {
 
 function setupStorageListeners() {
 	browser.storage.local.onChanged.addListener((changes) => {
+		if (changes.history) {
+			void updateFolderSuggestions();
+		}
 		if (changes.highlights) {
 			debouncedHighlightRefresh();
 		}
@@ -939,6 +942,7 @@ async function fillTemplateFieldValues(currentTabId: number, template: Template 
 	const pathField = document.getElementById('path-name-field') as HTMLInputElement;
 	if (pathField) {
 		pathField.value = formattedPath;
+		void updateFolderSuggestions();
 	}
 
 	const noteContentField = document.getElementById('note-content-field') as HTMLTextAreaElement;
@@ -1056,6 +1060,40 @@ async function getReplacedTemplate(template: Template, variables: { [key: string
 	return replacedTemplate;
 }
 
+let folderSuggestionRequest = 0;
+
+async function updateFolderSuggestions() {
+	const list = document.getElementById('recent-folders');
+	const select = document.getElementById('vault-select') as HTMLSelectElement;
+	if (!list || !select) return;
+
+	const request = ++folderSuggestionRequest;
+	list.replaceChildren();
+	const vault = select.value || currentTemplate?.vault;
+	if (!vault || currentTemplate?.behavior === 'append-daily' || currentTemplate?.behavior === 'prepend-daily') return;
+
+	try {
+		const history = await getClipHistory();
+		// A newer vault, template or history change supersedes this read.
+		if (request !== folderSuggestionRequest) return;
+
+		const paths = new Set<string>();
+		for (const entry of history) {
+			if (entry.action !== 'addToObsidian' || entry.vault !== vault || !entry.path?.trim()) continue;
+			paths.add(entry.path);
+			if (paths.size === 50) break;
+		}
+
+		for (const path of paths) {
+			const option = document.createElement('option');
+			option.value = path;
+			list.appendChild(option);
+		}
+	} catch (error) {
+		console.error('Failed to load recent folders:', error);
+	}
+}
+
 function updateVaultDropdown(vaults: string[]) {
 	const vaultDropdown = document.getElementById('vault-select') as HTMLSelectElement | null;
 	const vaultContainer = document.getElementById('vault-container');
@@ -1087,6 +1125,7 @@ function updateVaultDropdown(vaults: string[]) {
 	// Add event listener to update lastSelectedVault when changed
 	vaultDropdown.addEventListener('change', () => {
 		lastSelectedVault = vaultDropdown.value;
+		void updateFolderSuggestions();
 		setLocalStorage('lastSelectedVault', lastSelectedVault);
 	});
 }
