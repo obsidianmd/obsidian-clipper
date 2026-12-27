@@ -21,7 +21,7 @@
 		"message": "添加到 Obsidian"
 	},
 	"addVaultPlaceholder": {
-		"message": "按回车键添加保管库"
+		"message": "按回车键添加仓库"
 	},
 	"advanced": {
 		"message": "高级"
@@ -272,7 +272,7 @@
 		"message": "导出属性"
 	},
 	"exportPropertiesDescription": {
-		"message": "将网页剪藏器的属性保存到 $strong_start$types.json$strong_end$ 文件，可以导入到 Obsidian 保管库或其他设备上的网页剪藏器。",
+		"message": "将网页剪藏器的属性保存到 $strong_start$types.json$strong_end$ 文件，可以导入到 Obsidian 仓库或其他设备上的网页剪藏器。",
 		"placeholders": {
 			"strong_end": {
 				"content": "</strong>"
@@ -423,7 +423,7 @@
 		"message": "导入属性"
 	},
 	"importPropertiesDescription": {
-		"message": "要从 Obsidian 导入属性，请在保管库中找到 $strong_2_start$.obsidian$strong_2_end$ 文件夹中的 $strong_1_start$types.json$strong_1_end$ 文件。请注意，该文件夹在大多数操作系统中默认是隐藏的。",
+		"message": "要从 Obsidian 导入属性，请在仓库中找到 $strong_2_start$.obsidian$strong_2_end$ 文件夹中的 $strong_1_start$types.json$strong_1_end$ 文件。请注意，该文件夹在大多数操作系统中默认是隐藏的。",
 		"placeholders": {
 			"strong_1_end": {
 				"content": "</strong>"
@@ -891,7 +891,7 @@
 		"message": "移除所有未在任何模板中使用的属性。"
 	},
 	"removeVault": {
-		"message": "移除保管库"
+		"message": "移除仓库"
 	},
 	"replaceContent": {
 		"message": "替换页面内容"
@@ -1065,10 +1065,10 @@
 		"message": "您正在使用最新版本。"
 	},
 	"vault": {
-		"message": "保管库"
+		"message": "仓库"
 	},
 	"vaultDescription": {
-		"message": "选择此模板的默认保管库。前往$link_start$常规设置$link_end$添加或移除保管库。",
+		"message": "选择此模板的默认仓库。前往$link_start$常规设置$link_end$添加或移除仓库。",
 		"placeholders": {
 			"link_end": {
 				"content": "</a>"
@@ -1079,10 +1079,10 @@
 		}
 	},
 	"vaults": {
-		"message": "保管库"
+		"message": "仓库"
 	},
 	"vaultsDescription": {
-		"message": "默认情况下，剪藏的笔记会保存到当前打开的保管库。如果您需要保存到不同的保管库，可以在此处添加保管库。保管库名称必须与 Obsidian 保管库的名称完全匹配。按 $strong_start$回车键$strong_end$ 添加保管库。",
+		"message": "默认情况下，剪藏的笔记会保存到当前打开的仓库。如果您需要保存到不同的仓库，可以在此处添加仓库。仓库名称必须与 Obsidian 仓库的名称完全匹配。按 $strong_start$回车键$strong_end$ 添加仓库。",
 		"placeholders": {
 			"strong_end": {
 				"content": "</strong>"
