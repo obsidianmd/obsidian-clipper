@@ -35,6 +35,7 @@ let templates: Template[] = [];
 let currentVariables: { [key: string]: string } = {};
 let currentTabId: number | undefined;
 let lastSelectedVault: string | null = null;
+let isClipping = false;
 
 const isSidePanel = window.location.pathname.includes('side-panel.html');
 const urlParams = new URLSearchParams(window.location.search);
@@ -1321,7 +1322,7 @@ function determineMainAction() {
 }
 
 async function handleClipObsidian(): Promise<void> {
-	if (!currentTemplate) return;
+	if (!currentTemplate || isClipping) return;
 
 	const vaultDropdown = document.getElementById('vault-select') as HTMLSelectElement;
 	const noteContentField = document.getElementById('note-content-field') as HTMLTextAreaElement;
@@ -1333,6 +1334,12 @@ async function handleClipObsidian(): Promise<void> {
 		showError('Some required fields are missing. Please try reloading the extension.');
 		return;
 	}
+
+	isClipping = true;
+	const clipButton = document.getElementById('clip-btn') as HTMLButtonElement | null;
+	const wasDisabled = clipButton?.disabled ?? false;
+	if (clipButton) clipButton.disabled = true;
+	let closingPopup = false;
 
 	try {
 		// Handle interpreter if needed
@@ -1358,19 +1365,35 @@ async function handleClipObsidian(): Promise<void> {
 		const path = isDailyNote ? '' : pathField?.value || '';
 
 		await saveToObsidian(fileContent, noteName, path, selectedVault, currentTemplate.behavior);
-		const tabInfo = await getCurrentTabInfo();
-		await incrementStat('addToObsidian', selectedVault, path, tabInfo.url, tabInfo.title);
+
+		try {
+			const tabInfo = await getCurrentTabInfo();
+			await incrementStat('addToObsidian', selectedVault, path, tabInfo.url, tabInfo.title);
+		} catch (error) {
+			console.warn('Failed to record clip statistics:', error);
+		}
 
 		lastSelectedVault = selectedVault;
-		await setLocalStorage('lastSelectedVault', lastSelectedVault);
+		try {
+			await setLocalStorage('lastSelectedVault', lastSelectedVault);
+		} catch (error) {
+			console.warn('Failed to persist the last selected vault:', error);
+		}
 
 		if (!isSidePanel) {
+			// Ignore further triggers until the popup has actually closed.
+			closingPopup = true;
 			setTimeout(() => window.close(), 500);
 		}
 	} catch (error) {
 		console.error('Error in handleClipObsidian:', error);
 		showError('failedToSaveFile');
 		throw error;
+	} finally {
+		if (!closingPopup) {
+			isClipping = false;
+			if (clipButton) clipButton.disabled = wasDisabled;
+		}
 	}
 }
 
