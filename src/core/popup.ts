@@ -1356,11 +1356,20 @@ async function handleClipObsidian(): Promise<void> {
 		const path = isDailyNote ? '' : pathField?.value || '';
 
 		await saveToObsidian(fileContent, noteName, path, selectedVault, currentTemplate.behavior);
-		const tabInfo = await getCurrentTabInfo();
-		await incrementStat('addToObsidian', selectedVault, path, tabInfo.url, tabInfo.title);
+
+		try {
+			const tabInfo = await getCurrentTabInfo();
+			await incrementStat('addToObsidian', selectedVault, path, tabInfo.url, tabInfo.title);
+		} catch (error) {
+			console.warn('Failed to record clip statistics:', error);
+		}
 
 		lastSelectedVault = selectedVault;
-		await setLocalStorage('lastSelectedVault', lastSelectedVault);
+		try {
+			await setLocalStorage('lastSelectedVault', lastSelectedVault);
+		} catch (error) {
+			console.warn('Failed to persist the last selected vault:', error);
+		}
 
 		if (!isSidePanel) {
 			// Ignore further triggers until the popup has actually closed.

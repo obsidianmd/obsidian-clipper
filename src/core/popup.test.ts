@@ -31,7 +31,7 @@ function setup(isSidePanel = false) {
 		document,
 		window: { close: vi.fn() },
 		setTimeout,
-		console: { error: vi.fn() },
+		console: { error: vi.fn(), warn: vi.fn() },
 		currentTemplate: { behavior: 'create', vault: '' },
 		isSidePanel,
 		generalSettings: { interpreterEnabled: false },
@@ -118,6 +118,23 @@ describe('Obsidian clipping concurrency', () => {
 		expect(app.showError).toHaveBeenCalledWith('failedToSaveFile');
 		await app.clip();
 		expect(app.setLocalStorage).toHaveBeenCalledOnce();
+	});
+
+	it.each(['incrementStat', 'setLocalStorage'] as const)('keeps a successful popup clip locked when %s rejects', async failingStep => {
+		vi.useFakeTimers();
+		const app = setup();
+		app[failingStep].mockRejectedValueOnce(new Error('Storage unavailable'));
+
+		await app.clip();
+		expect(app.showError).not.toHaveBeenCalled();
+		expect(app.setLocalStorage).toHaveBeenCalledWith('lastSelectedVault', 'Test vault');
+		expect(app.button.disabled).toBe(true);
+		await vi.advanceTimersByTimeAsync(499);
+		await app.clip();
+		expect(app.saveToObsidian).toHaveBeenCalledOnce();
+		expect(app.window.close).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync(1);
+		expect(app.window.close).toHaveBeenCalledOnce();
 	});
 
 	it('restores a previously disabled button after a failed shortcut save', async () => {
