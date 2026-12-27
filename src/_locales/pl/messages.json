@@ -963,7 +963,7 @@
 		"message": "Aby zmienić skróty klawiszowe, przejdź do $1"
 	},
 	"shortcutInstructionsFirefox": {
-		"message": "Aby zmienić skróty klawiszowe, przejdź do $1, kliknij ikonę koła zębatego i wybierz \"Zarządzanie skrótami rozszerzeń\"."
+		"message": "Aby zmienić skróty klawiszowe, przejdź do $1, kliknij ikonę koła zębatego i wybierz \"Zarządzaj skrótami rozszerzeń\"."
 	},
 	"shortcutInstructionsIntro": {
 		"message": "Skróty klawiszowe zapewniają szybki dostęp do funkcji rozszerzenia."
@@ -1008,7 +1008,7 @@
 		"message": "Nazwa konkretnej notatki"
 	},
 	"systemDefault": {
-		"message": "System"
+		"message": "Systemowy"
 	},
 	"template": {
 		"message": "Szablon"
