@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Exporta todos los ajustes incluyendo plantillas y propiedades."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL del archivo WebDAV" },
+	"webdavUrlDescription": { "message": "URL completa del archivo, incluido su nombre (por ejemplo https://example.com/dav/clipper.json). La carpeta principal ya debe existir." },
+	"webdavUsername": { "message": "Nombre de usuario" },
+	"webdavPassword": { "message": "Contraseña" },
+	"webdavCredentialsDescription": { "message": "Opcional. Se guarda solo en este dispositivo y se envía solo a la URL de WebDAV de arriba." },
+	"webdavIncludeApiKeys": { "message": "Incluir claves de API" },
+	"webdavIncludeApiKeysDescription": { "message": "Desactivado, las claves de API se eliminan de la subida. Activado, se incluyen en texto sin formato." },
+	"webdavExport": { "message": "Exportar a WebDAV" },
+	"webdavExportDescription": { "message": "Sube el mismo JSON que «Exportar todos los ajustes» a la URL de arriba; los archivos existentes se sobrescriben. Los ajustes de WebDAV permanecen en este dispositivo." },
+	"webdavExporting": { "message": "Exportando a WebDAV..." },
+	"webdavExportSuccess": { "message": "Exportado a WebDAV." },
+	"webdavInvalidUrl": { "message": "Introduce una URL http:// o https:// válida." },
+	"webdavAuthError": { "message": "Error de autenticación de WebDAV. Comprueba el nombre de usuario y la contraseña." },
+	"webdavPathError": { "message": "No se encontró el archivo o la carpeta en el servidor WebDAV. Comprueba la URL; la carpeta principal ya debe existir." },
+	"webdavHttpError": { "message": "La exportación a WebDAV falló con un error HTTP." },
+	"webdavNetworkError": { "message": "No se pudo conectar con el servidor WebDAV." },
+	"webdavPermissionError": { "message": "No se concedió el acceso a WebDAV. Permite el acceso a todos los sitios e inténtalo de nuevo." },
 	"exportHighlights": {
 		"message": "Exportar resaltados"
 	},

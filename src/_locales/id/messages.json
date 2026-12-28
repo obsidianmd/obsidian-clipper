@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Ekspor semua pengaturan termasuk template dan properti."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL berkas WebDAV" },
+	"webdavUrlDescription": { "message": "URL lengkap berkas, termasuk namanya (contoh https://example.com/dav/clipper.json). Folder induk harus sudah ada." },
+	"webdavUsername": { "message": "Nama pengguna" },
+	"webdavPassword": { "message": "Kata sandi" },
+	"webdavCredentialsDescription": { "message": "Opsional. Hanya disimpan di perangkat ini dan hanya dikirim ke URL WebDAV di atas." },
+	"webdavIncludeApiKeys": { "message": "Sertakan kunci API" },
+	"webdavIncludeApiKeysDescription": { "message": "Saat nonaktif, kunci API dihapus dari unggahan. Saat aktif, disertakan sebagai teks biasa." },
+	"webdavExport": { "message": "Ekspor ke WebDAV" },
+	"webdavExportDescription": { "message": "Mengunggah JSON yang sama dengan \"Ekspor semua pengaturan\" ke URL di atas; berkas yang ada akan ditimpa. Pengaturan WebDAV tetap di perangkat ini." },
+	"webdavExporting": { "message": "Mengekspor ke WebDAV..." },
+	"webdavExportSuccess": { "message": "Diekspor ke WebDAV." },
+	"webdavInvalidUrl": { "message": "Masukkan URL http:// atau https:// yang valid." },
+	"webdavAuthError": { "message": "Autentikasi WebDAV gagal. Periksa nama pengguna dan kata sandi." },
+	"webdavPathError": { "message": "Berkas atau folder tidak ditemukan di server WebDAV. Periksa URL; folder induk harus sudah ada." },
+	"webdavHttpError": { "message": "Ekspor WebDAV gagal dengan kesalahan HTTP." },
+	"webdavNetworkError": { "message": "Tidak dapat menghubungi server WebDAV." },
+	"webdavPermissionError": { "message": "Akses WebDAV tidak diberikan. Izinkan akses untuk semua situs lalu coba lagi." },
 	"exportHighlights": {
 		"message": "Ekspor sorotan"
 	},

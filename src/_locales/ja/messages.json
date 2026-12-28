@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "テンプレートとプロパティを含むすべての設定をエクスポートします。"
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV ファイル URL" },
+	"webdavUrlDescription": { "message": "ファイル名を含むファイルの完全な URL（例: https://example.com/dav/clipper.json）。親フォルダーが既に存在している必要があります。" },
+	"webdavUsername": { "message": "ユーザー名" },
+	"webdavPassword": { "message": "パスワード" },
+	"webdavCredentialsDescription": { "message": "任意。このデバイスにのみ保存され、上記の WebDAV URL にのみ送信されます。" },
+	"webdavIncludeApiKeys": { "message": "API キーを含める" },
+	"webdavIncludeApiKeysDescription": { "message": "オフの場合、API キーはアップロードから除外されます。オンの場合、平文で含められます。" },
+	"webdavExport": { "message": "WebDAV にエクスポート" },
+	"webdavExportDescription": { "message": "「すべての設定をエクスポート」と同じ JSON を上記の URL にアップロードします。既存のファイルは上書きされます。WebDAV 設定はこのデバイスに残ります。" },
+	"webdavExporting": { "message": "WebDAV にエクスポート中..." },
+	"webdavExportSuccess": { "message": "WebDAV にエクスポートしました。" },
+	"webdavInvalidUrl": { "message": "有効な http:// または https:// の URL を入力してください。" },
+	"webdavAuthError": { "message": "WebDAV 認証に失敗しました。ユーザー名とパスワードを確認してください。" },
+	"webdavPathError": { "message": "WebDAV サーバー上にファイルまたはフォルダーが見つかりませんでした。URL を確認してください。親フォルダーが既に存在している必要があります。" },
+	"webdavHttpError": { "message": "HTTP エラーにより WebDAV エクスポートに失敗しました。" },
+	"webdavNetworkError": { "message": "WebDAV サーバーに接続できませんでした。" },
+	"webdavPermissionError": { "message": "WebDAV へのアクセスが許可されていません。すべてのサイトへのアクセスを許可して、もう一度お試しください。" },
 	"exportHighlights": {
 		"message": "ハイライトをエクスポート"
 	},

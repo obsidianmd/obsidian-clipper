@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Exportiere alle Deine Einstellungen einschließlich Vorlagen und Eigenschaften."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV-Datei-URL" },
+	"webdavUrlDescription": { "message": "Vollständige URL der Datei inklusive Dateiname (zum Beispiel https://example.com/dav/clipper.json). Der übergeordnete Ordner muss bereits vorhanden sein." },
+	"webdavUsername": { "message": "Benutzername" },
+	"webdavPassword": { "message": "Passwort" },
+	"webdavCredentialsDescription": { "message": "Optional. Wird nur auf diesem Gerät gespeichert und nur an die oben angegebene WebDAV-URL gesendet." },
+	"webdavIncludeApiKeys": { "message": "API-Schlüssel einbeziehen" },
+	"webdavIncludeApiKeysDescription": { "message": "Wenn aus, werden API-Schlüssel aus dem Upload entfernt. Wenn an, werden sie im Klartext einbezogen." },
+	"webdavExport": { "message": "Zu WebDAV exportieren" },
+	"webdavExportDescription": { "message": "Lädt dasselbe JSON wie \"Alle Einstellungen exportieren\" zur oben angegebenen URL hoch; vorhandene Dateien werden überschrieben. WebDAV-Einstellungen bleiben auf diesem Gerät." },
+	"webdavExporting": { "message": "Wird zu WebDAV exportiert..." },
+	"webdavExportSuccess": { "message": "Zu WebDAV exportiert." },
+	"webdavInvalidUrl": { "message": "Gib eine gültige http://- oder https://-URL ein." },
+	"webdavAuthError": { "message": "WebDAV-Authentifizierung fehlgeschlagen. Prüfe Benutzername und Passwort." },
+	"webdavPathError": { "message": "Datei oder Ordner wurde auf dem WebDAV-Server nicht gefunden. Prüfe die URL; der übergeordnete Ordner muss bereits vorhanden sein." },
+	"webdavHttpError": { "message": "WebDAV-Export ist mit einem HTTP-Fehler fehlgeschlagen." },
+	"webdavNetworkError": { "message": "Der WebDAV-Server konnte nicht erreicht werden." },
+	"webdavPermissionError": { "message": "WebDAV-Zugriff wurde nicht gewährt. Erlaube den Zugriff für alle Websites und versuche es erneut." },
 	"exportHighlights": {
 		"message": "Markierungen exportieren"
 	},

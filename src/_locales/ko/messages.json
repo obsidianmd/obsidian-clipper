@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "템플릿 및 속성을 포함한 모든 설정 내보내기."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV 파일 URL" },
+	"webdavUrlDescription": { "message": "파일 이름을 포함한 전체 URL입니다(예: https://example.com/dav/clipper.json). 상위 폴더가 이미 존재해야 합니다." },
+	"webdavUsername": { "message": "사용자 이름" },
+	"webdavPassword": { "message": "비밀번호" },
+	"webdavCredentialsDescription": { "message": "선택 사항입니다. 이 기기에만 저장되며 위의 WebDAV URL로만 전송됩니다." },
+	"webdavIncludeApiKeys": { "message": "API 키 포함" },
+	"webdavIncludeApiKeysDescription": { "message": "끄면 업로드에서 API 키가 제거됩니다. 켜면 평문으로 포함됩니다." },
+	"webdavExport": { "message": "WebDAV로 내보내기" },
+	"webdavExportDescription": { "message": "위 URL로 \"모든 설정 내보내기\"와 동일한 JSON을 업로드합니다. 기존 파일은 덮어쓰입니다. WebDAV 설정은 이 기기에 남습니다." },
+	"webdavExporting": { "message": "WebDAV로 내보내는 중..." },
+	"webdavExportSuccess": { "message": "WebDAV로 내보냈습니다." },
+	"webdavInvalidUrl": { "message": "유효한 http:// 또는 https:// URL을 입력하세요." },
+	"webdavAuthError": { "message": "WebDAV 인증에 실패했습니다. 사용자 이름과 비밀번호를 확인하세요." },
+	"webdavPathError": { "message": "WebDAV 서버에서 파일 또는 폴더를 찾을 수 없습니다. URL을 확인하세요. 상위 폴더가 이미 존재해야 합니다." },
+	"webdavHttpError": { "message": "HTTP 오류로 WebDAV 내보내기에 실패했습니다." },
+	"webdavNetworkError": { "message": "WebDAV 서버에 연결할 수 없습니다." },
+	"webdavPermissionError": { "message": "WebDAV 접근이 허용되지 않았습니다. 모든 사이트에 대한 접근을 허용한 후 다시 시도하세요." },
 	"exportHighlights": {
 		"message": "하이라이트 내보내기"
 	},

@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Az összes beállítás exportálása, beleértve a sablonokat és a tulajdonságokat is."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV-fájl URL" },
+	"webdavUrlDescription": { "message": "A fájl teljes URL-címe, a névvel együtt (például https://example.com/dav/clipper.json). A szülőmappának már léteznie kell." },
+	"webdavUsername": { "message": "Felhasználónév" },
+	"webdavPassword": { "message": "Jelszó" },
+	"webdavCredentialsDescription": { "message": "Opcionális. Csak ezen az eszközön tárolódik, és csak a fenti WebDAV URL-re kerül elküldésre." },
+	"webdavIncludeApiKeys": { "message": "API-kulcsok belefoglalása" },
+	"webdavIncludeApiKeysDescription": { "message": "Kikapcsolva az API-kulcsok törlődnek a feltöltésből. Bekapcsolva egyszerű szövegként szerepelnek." },
+	"webdavExport": { "message": "Exportálás WebDAV-ba" },
+	"webdavExportDescription": { "message": "A fenti URL-re feltölti ugyanazt a JSON-t, mint a \"Összes beállítás exportálása\"; a meglévő fájlok felülíródnak. A WebDAV-beállítások ezen az eszközön maradnak." },
+	"webdavExporting": { "message": "Exportálás WebDAV-ba folyamatban..." },
+	"webdavExportSuccess": { "message": "WebDAV-ba exportálva." },
+	"webdavInvalidUrl": { "message": "Adjon meg érvényes http:// vagy https:// URL-t." },
+	"webdavAuthError": { "message": "A WebDAV-hitelesítés sikertelen. Ellenőrizze a felhasználónevet és a jelszót." },
+	"webdavPathError": { "message": "A fájl vagy mappa nem található a WebDAV-kiszolgálón. Ellenőrizze az URL-t; a szülőmappának már léteznie kell." },
+	"webdavHttpError": { "message": "A WebDAV-exportálás HTTP-hibával sikertelen." },
+	"webdavNetworkError": { "message": "A WebDAV-kiszolgáló nem érhető el." },
+	"webdavPermissionError": { "message": "A WebDAV-hozzáférés nem lett engedélyezve. Engedélyezze a hozzáférést minden webhelyhez, majd próbálja újra." },
 	"exportHighlights": {
 		"message": "Kiemelések exportálása"
 	},

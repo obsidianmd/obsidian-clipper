@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "I-export lahat ng settings, kasama ang mga template at properties"
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL ng file ng WebDAV" },
+	"webdavUrlDescription": { "message": "Kumpletong URL ng file, kasama ang pangalan nito (hal. https://example.com/dav/clipper.json). Dapat umiiral na ang parent folder." },
+	"webdavUsername": { "message": "Username" },
+	"webdavPassword": { "message": "Password" },
+	"webdavCredentialsDescription": { "message": "Opsyonal. Naka-imbak lang sa device na ito at ipinapadala lang sa WebDAV URL sa itaas." },
+	"webdavIncludeApiKeys": { "message": "Isama ang mga API key" },
+	"webdavIncludeApiKeysDescription": { "message": "Kapag naka-off, tinatanggal ang mga API key sa upload. Kapag naka-on, kasama ang mga ito bilang plain text." },
+	"webdavExport": { "message": "I-export sa WebDAV" },
+	"webdavExportDescription": { "message": "Ina-upload ang parehong JSON tulad ng \"I-export ang lahat ng setting\" sa URL sa itaas; masasapawan ang mga umiiral na file. Mananatili sa device na ito ang mga WebDAV setting." },
+	"webdavExporting": { "message": "Ini-export sa WebDAV..." },
+	"webdavExportSuccess": { "message": "Na-export sa WebDAV." },
+	"webdavInvalidUrl": { "message": "Magpasok ng wastong http:// o https:// URL." },
+	"webdavAuthError": { "message": "Nabigo ang authentication sa WebDAV. Suriin ang username at password." },
+	"webdavPathError": { "message": "Hindi natagpuan ang file o folder sa WebDAV server. Suriin ang URL; dapat umiiral na ang parent folder." },
+	"webdavHttpError": { "message": "Nabigo ang WebDAV export dahil sa HTTP error." },
+	"webdavNetworkError": { "message": "Hindi maabot ang WebDAV server." },
+	"webdavPermissionError": { "message": "Hindi binigyan ng access ang WebDAV. Payagan ang access sa lahat ng site at subukan muli." },
 	"exportHighlights": {
 		"message": "I-export ang mga highlight"
 	},

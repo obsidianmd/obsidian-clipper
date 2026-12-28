@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Exportar tota la configuració incloent plantilles i propietats."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL del fitxer WebDAV" },
+	"webdavUrlDescription": { "message": "URL completa del fitxer, inclòs el nom (per exemple https://example.com/dav/clipper.json). La carpeta pare ja ha d'existir." },
+	"webdavUsername": { "message": "Nom d'usuari" },
+	"webdavPassword": { "message": "Contrasenya" },
+	"webdavCredentialsDescription": { "message": "Opcional. Només s'emmagatzema en aquest dispositiu i només s'envia a l'URL del WebDAV de dalt." },
+	"webdavIncludeApiKeys": { "message": "Inclou les claus de l'API" },
+	"webdavIncludeApiKeysDescription": { "message": "Quan està desactivat, les claus de l'API s'eliminen de la pujada. Quan està activat, s'inclouen en text sense format." },
+	"webdavExport": { "message": "Exporta a WebDAV" },
+	"webdavExportDescription": { "message": "Puja el mateix JSON que «Exporta tota la configuració» a l'URL de dalt; els fitxers existents se sobreescriuen. La configuració del WebDAV es queda en aquest dispositiu." },
+	"webdavExporting": { "message": "S'està exportant a WebDAV..." },
+	"webdavExportSuccess": { "message": "S'ha exportat a WebDAV." },
+	"webdavInvalidUrl": { "message": "Introdueix un URL http:// o https:// vàlid." },
+	"webdavAuthError": { "message": "L'autenticació del WebDAV ha fallat. Comprova el nom d'usuari i la contrasenya." },
+	"webdavPathError": { "message": "No s'ha trobat el fitxer o la carpeta al servidor WebDAV. Comprova l'URL; la carpeta pare ja ha d'existir." },
+	"webdavHttpError": { "message": "L'exportació al WebDAV ha fallat amb un error HTTP." },
+	"webdavNetworkError": { "message": "No s'ha pogut connectar amb el servidor WebDAV." },
+	"webdavPermissionError": { "message": "No s'ha concedit l'accés al WebDAV. Permet l'accés a tots els llocs i torna-ho a provar." },
 	"exportHighlights": {
 		"message": "Exportar ressaltats"
 	},

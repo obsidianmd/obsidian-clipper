@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Exporter tous les paramètres, y compris les modèles et les propriétés."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL du fichier WebDAV" },
+	"webdavUrlDescription": { "message": "URL complète du fichier, y compris son nom (par exemple https://example.com/dav/clipper.json). Le dossier parent doit déjà exister." },
+	"webdavUsername": { "message": "Nom d'utilisateur" },
+	"webdavPassword": { "message": "Mot de passe" },
+	"webdavCredentialsDescription": { "message": "Facultatif. Stocké uniquement sur cet appareil et envoyé uniquement à l'URL WebDAV ci-dessus." },
+	"webdavIncludeApiKeys": { "message": "Inclure les clés API" },
+	"webdavIncludeApiKeysDescription": { "message": "Désactivé, les clés API sont retirées du téléversement. Activé, elles sont incluses en clair." },
+	"webdavExport": { "message": "Exporter vers WebDAV" },
+	"webdavExportDescription": { "message": "Téléverse le même JSON que « Exporter tous les paramètres » vers l'URL ci-dessus ; les fichiers existants sont écrasés. Les paramètres WebDAV restent sur cet appareil." },
+	"webdavExporting": { "message": "Exportation vers WebDAV..." },
+	"webdavExportSuccess": { "message": "Exporté vers WebDAV." },
+	"webdavInvalidUrl": { "message": "Saisissez une URL http:// ou https:// valide." },
+	"webdavAuthError": { "message": "Échec de l'authentification WebDAV. Vérifiez le nom d'utilisateur et le mot de passe." },
+	"webdavPathError": { "message": "Fichier ou dossier introuvable sur le serveur WebDAV. Vérifiez l'URL ; le dossier parent doit déjà exister." },
+	"webdavHttpError": { "message": "L'exportation WebDAV a échoué avec une erreur HTTP." },
+	"webdavNetworkError": { "message": "Impossible de joindre le serveur WebDAV." },
+	"webdavPermissionError": { "message": "L'accès WebDAV n'a pas été accordé. Autorisez l'accès à tous les sites et réessayez." },
 	"exportHighlights": {
 		"message": "Exporter les surlignages"
 	},

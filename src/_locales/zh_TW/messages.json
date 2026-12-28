@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "匯出所有設定，包括範本和屬性。"
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV 檔案 URL" },
+	"webdavUrlDescription": { "message": "檔案的完整 URL，需包含檔名（例如 https://example.com/dav/clipper.json）。父資料夾必須已存在。" },
+	"webdavUsername": { "message": "使用者名稱" },
+	"webdavPassword": { "message": "密碼" },
+	"webdavCredentialsDescription": { "message": "選填。僅儲存在此裝置上，且僅傳送至上方的 WebDAV URL。" },
+	"webdavIncludeApiKeys": { "message": "包含 API 金鑰" },
+	"webdavIncludeApiKeysDescription": { "message": "關閉時，API 金鑰會從上傳內容中移除。開啟時，則會以明文包含。" },
+	"webdavExport": { "message": "匯出至 WebDAV" },
+	"webdavExportDescription": { "message": "將與「匯出所有設定」相同的 JSON 上傳至上方的 URL；現有檔案會被覆寫。WebDAV 設定保留在此裝置上。" },
+	"webdavExporting": { "message": "正在匯出至 WebDAV..." },
+	"webdavExportSuccess": { "message": "已匯出至 WebDAV。" },
+	"webdavInvalidUrl": { "message": "請輸入有效的 http:// 或 https:// URL。" },
+	"webdavAuthError": { "message": "WebDAV 驗證失敗。請檢查使用者名稱和密碼。" },
+	"webdavPathError": { "message": "WebDAV 伺服器上找不到檔案或資料夾。請檢查 URL；父資料夾必須已存在。" },
+	"webdavHttpError": { "message": "WebDAV 匯出因 HTTP 錯誤而失敗。" },
+	"webdavNetworkError": { "message": "無法連線至 WebDAV 伺服器。" },
+	"webdavPermissionError": { "message": "未獲授權存取 WebDAV。請允許所有網站的存取權後再試一次。" },
 	"exportHighlights": {
 		"message": "匯出標記"
 	},

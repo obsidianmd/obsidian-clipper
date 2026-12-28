@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Exportă toate setările inclusiv șabloanele și proprietățile"
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL-ul fișierului WebDAV" },
+	"webdavUrlDescription": { "message": "URL-ul complet al fișierului, inclusiv numele (de exemplu https://example.com/dav/clipper.json). Dosarul părinte trebuie să existe deja." },
+	"webdavUsername": { "message": "Nume de utilizator" },
+	"webdavPassword": { "message": "Parolă" },
+	"webdavCredentialsDescription": { "message": "Opțional. Este stocat doar pe acest dispozitiv și este trimis doar către URL-ul WebDAV de mai sus." },
+	"webdavIncludeApiKeys": { "message": "Include cheile API" },
+	"webdavIncludeApiKeysDescription": { "message": "Când este dezactivat, cheile API sunt eliminate din încărcare. Când este activat, sunt incluse în text simplu." },
+	"webdavExport": { "message": "Exportă în WebDAV" },
+	"webdavExportDescription": { "message": "Încarcă același JSON ca „Exportă toate setările” către URL-ul de mai sus; fișierele existente sunt suprascrise. Setările WebDAV rămân pe acest dispozitiv." },
+	"webdavExporting": { "message": "Se exportă în WebDAV..." },
+	"webdavExportSuccess": { "message": "Exportat în WebDAV." },
+	"webdavInvalidUrl": { "message": "Introdu un URL http:// sau https:// valid." },
+	"webdavAuthError": { "message": "Autentificarea WebDAV a eșuat. Verifică numele de utilizator și parola." },
+	"webdavPathError": { "message": "Fișierul sau dosarul nu a fost găsit pe serverul WebDAV. Verifică URL-ul; dosarul părinte trebuie să existe deja." },
+	"webdavHttpError": { "message": "Exportul în WebDAV a eșuat cu o eroare HTTP." },
+	"webdavNetworkError": { "message": "Nu s-a putut contacta serverul WebDAV." },
+	"webdavPermissionError": { "message": "Accesul WebDAV nu a fost acordat. Permite accesul la toate site-urile și încearcă din nou." },
 	"exportHighlights": {
 		"message": "Exportă evidențieri"
 	},

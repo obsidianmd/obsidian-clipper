@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Exporte todas as definições, incluindo modelos e propriedades."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL do ficheiro WebDAV" },
+	"webdavUrlDescription": { "message": "URL completa do ficheiro, incluindo o nome (por exemplo https://example.com/dav/clipper.json). A pasta principal já deve existir." },
+	"webdavUsername": { "message": "Nome de utilizador" },
+	"webdavPassword": { "message": "Palavra-passe" },
+	"webdavCredentialsDescription": { "message": "Opcional. Guardado apenas neste dispositivo e enviado apenas para o URL WebDAV acima." },
+	"webdavIncludeApiKeys": { "message": "Incluir chaves de API" },
+	"webdavIncludeApiKeysDescription": { "message": "Quando desativado, as chaves de API são removidas do carregamento. Quando ativado, são incluídas em texto simples." },
+	"webdavExport": { "message": "Exportar para WebDAV" },
+	"webdavExportDescription": { "message": "Envia o mesmo JSON que \"Exportar todas as definições\" para o URL acima; os ficheiros existentes são substituídos. As definições do WebDAV ficam neste dispositivo." },
+	"webdavExporting": { "message": "A exportar para WebDAV..." },
+	"webdavExportSuccess": { "message": "Exportado para WebDAV." },
+	"webdavInvalidUrl": { "message": "Introduza um URL http:// ou https:// válido." },
+	"webdavAuthError": { "message": "Falha na autenticação WebDAV. Verifique o nome de utilizador e a palavra-passe." },
+	"webdavPathError": { "message": "Ficheiro ou pasta não encontrados no servidor WebDAV. Verifique o URL; a pasta principal já deve existir." },
+	"webdavHttpError": { "message": "A exportação para WebDAV falhou com um erro HTTP." },
+	"webdavNetworkError": { "message": "Não foi possível ligar ao servidor WebDAV." },
+	"webdavPermissionError": { "message": "O acesso WebDAV não foi concedido. Permita o acesso a todos os sites e tente novamente." },
 	"exportHighlights": {
 		"message": "Exportar destaques"
 	},

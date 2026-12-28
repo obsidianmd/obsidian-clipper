@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Exportovat všechna nastavení včetně šablon a vlastností."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL souboru WebDAV" },
+	"webdavUrlDescription": { "message": "Úplná adresa URL souboru včetně názvu (například https://example.com/dav/clipper.json). Nadřazená složka už musí existovat." },
+	"webdavUsername": { "message": "Uživatelské jméno" },
+	"webdavPassword": { "message": "Heslo" },
+	"webdavCredentialsDescription": { "message": "Nepovinné. Ukládá se pouze v tomto zařízení a odesílá se pouze na výše uvedenou adresu URL WebDAV." },
+	"webdavIncludeApiKeys": { "message": "Zahrnout klíče API" },
+	"webdavIncludeApiKeysDescription": { "message": "Když je vypnuto, klíče API se z nahrávání odstraní. Když je zapnuto, jsou zahrnuty jako prostý text." },
+	"webdavExport": { "message": "Exportovat do WebDAV" },
+	"webdavExportDescription": { "message": "Nahraje na výše uvedenou adresu URL stejný JSON jako „Exportovat všechna nastavení“; existující soubory se přepíší. Nastavení WebDAV zůstávají v tomto zařízení." },
+	"webdavExporting": { "message": "Exportuje se do WebDAV..." },
+	"webdavExportSuccess": { "message": "Exportováno do WebDAV." },
+	"webdavInvalidUrl": { "message": "Zadejte platnou adresu URL http:// nebo https://." },
+	"webdavAuthError": { "message": "Ověření WebDAV se nezdařilo. Zkontrolujte uživatelské jméno a heslo." },
+	"webdavPathError": { "message": "Soubor nebo složka nebyly na serveru WebDAV nalezeny. Zkontrolujte adresu URL; nadřazená složka už musí existovat." },
+	"webdavHttpError": { "message": "Export do WebDAV selhal kvůli chybě HTTP." },
+	"webdavNetworkError": { "message": "Nepodařilo se spojit se serverem WebDAV." },
+	"webdavPermissionError": { "message": "Přístup k WebDAV nebyl udělen. Povolte přístup ke všem webům a zkuste to znovu." },
 	"exportHighlights": {
 		"message": "Exportovat zvýraznění"
 	},
