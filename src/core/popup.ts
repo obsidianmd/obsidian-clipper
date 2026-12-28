@@ -23,7 +23,7 @@ import { sanitizeFileName } from '../utils/string-utils';
 import { saveFile } from '../utils/file-utils';
 import { translatePage, getMessage, setupLanguageAndDirection } from '../utils/i18n';
 import { formatPropertyValue } from '../utils/shared';
-import { createEditedFields, setEditedFieldsPage, keepEditedValue } from '../utils/edited-fields';
+import { createEditedFields, getPageKey, setEditedFieldsPage, keepEditedValue } from '../utils/edited-fields';
 
 interface ReaderModeResponse {
 	success: boolean;
@@ -904,7 +904,7 @@ async function fillTemplateFieldValues(currentTabId: number, template: Template 
 	currentVariables = variables;
 
 	// Keep what the user typed when the same page is filled again
-	setEditedFieldsPage(editedFields, `${currentTabId}-${currentUrl}`);
+	setEditedFieldsPage(editedFields, getPageKey(currentTabId, currentUrl));
 
 	if (!Array.isArray(template.properties)) return;
 

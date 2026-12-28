@@ -105,10 +105,19 @@ describe('popup fields', () => {
 		expect(field('source').value).toBe('My source');
 	}, 60000);
 
+	test('keeps typed values when the page adds a tracking parameter to its URL', async () => {
+		mocks.url = 'https://example.com/a?screen_view_count=2';
+		mocks.storageListeners.forEach(listener => listener({ highlights: { newValue: {} } }));
+		await waitForFill(3);
+
+		expect(field('note-name-field').value).toBe('My note name');
+		expect(field('source').value).toBe('My source');
+	}, 60000);
+
 	test('fills the fields again when the tab shows another page', async () => {
 		mocks.url = 'https://example.com/b';
 		mocks.messageListeners.forEach(listener => listener({ action: 'activeTabChanged', tabId: 1, isValidUrl: true }, {}, () => {}));
-		await waitForFill(3);
+		await waitForFill(4);
 
 		expect(field('note-name-field').value).toBe('Title of https://example.com/b');
 		expect(field('source').value).toBe('https://example.com/b');
