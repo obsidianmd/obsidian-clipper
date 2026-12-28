@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Şablonlar ve özellikler dahil tüm ayarları dışa aktar."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV dosya URL'si" },
+	"webdavUrlDescription": { "message": "Adı da dahil dosyanın tam URL'si (örneğin https://example.com/dav/clipper.json). Üst klasör zaten var olmalıdır." },
+	"webdavUsername": { "message": "Kullanıcı adı" },
+	"webdavPassword": { "message": "Parola" },
+	"webdavCredentialsDescription": { "message": "İsteğe bağlı. Yalnızca bu cihazda saklanır ve yalnızca yukarıdaki WebDAV URL'sine gönderilir." },
+	"webdavIncludeApiKeys": { "message": "API anahtarlarını dahil et" },
+	"webdavIncludeApiKeysDescription": { "message": "Kapalıyken API anahtarları yüklemeye dahil edilmez. Açıkken düz metin olarak dahil edilir." },
+	"webdavExport": { "message": "WebDAV'a dışa aktar" },
+	"webdavExportDescription": { "message": "\"Tüm ayarları dışa aktar\" ile aynı JSON'u yukarıdaki URL'ye yükler; mevcut dosyaların üzerine yazılır. WebDAV ayarları bu cihazda kalır." },
+	"webdavExporting": { "message": "WebDAV'a dışa aktarılıyor..." },
+	"webdavExportSuccess": { "message": "WebDAV'a dışa aktarıldı." },
+	"webdavInvalidUrl": { "message": "Geçerli bir http:// veya https:// URL'si girin." },
+	"webdavAuthError": { "message": "WebDAV kimlik doğrulaması başarısız oldu. Kullanıcı adını ve parolayı kontrol edin." },
+	"webdavPathError": { "message": "Dosya veya klasör WebDAV sunucusunda bulunamadı. URL'yi kontrol edin; üst klasör zaten var olmalıdır." },
+	"webdavHttpError": { "message": "WebDAV dışa aktarma bir HTTP hatasıyla başarısız oldu." },
+	"webdavNetworkError": { "message": "WebDAV sunucusuna ulaşılamadı." },
+	"webdavPermissionError": { "message": "WebDAV erişimi verilmedi. Tüm sitelere erişime izin verin ve tekrar deneyin." },
 	"exportHighlights": {
 		"message": "Vurguları dışa aktar"
 	},

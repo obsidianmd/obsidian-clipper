@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Eksporter alle innstillinger inkludert maler og egenskaper"
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV-fil-URL" },
+	"webdavUrlDescription": { "message": "Hele URL-en til filen, inkludert navnet (for eksempel https://example.com/dav/clipper.json). Overmappen må allerede finnes." },
+	"webdavUsername": { "message": "Brukernavn" },
+	"webdavPassword": { "message": "Passord" },
+	"webdavCredentialsDescription": { "message": "Valgfritt. Lagres bare på denne enheten og sendes bare til WebDAV-URL-en over." },
+	"webdavIncludeApiKeys": { "message": "Ta med API-nøkler" },
+	"webdavIncludeApiKeysDescription": { "message": "Av: API-nøkler fjernes fra opplastingen. På: de tas med i klartekst." },
+	"webdavExport": { "message": "Eksporter til WebDAV" },
+	"webdavExportDescription": { "message": "Laster opp samme JSON som \"Eksporter alle innstillinger\" til URL-en over; eksisterende filer overskrives. WebDAV-innstillingene blir værende på denne enheten." },
+	"webdavExporting": { "message": "Eksporterer til WebDAV..." },
+	"webdavExportSuccess": { "message": "Eksportert til WebDAV." },
+	"webdavInvalidUrl": { "message": "Skriv inn en gyldig http://- eller https://-URL." },
+	"webdavAuthError": { "message": "WebDAV-autentisering mislyktes. Sjekk brukernavn og passord." },
+	"webdavPathError": { "message": "Filen eller mappen ble ikke funnet på WebDAV-serveren. Sjekk URL-en; overmappen må allerede finnes." },
+	"webdavHttpError": { "message": "WebDAV-eksporten mislyktes med en HTTP-feil." },
+	"webdavNetworkError": { "message": "Fikk ikke kontakt med WebDAV-serveren." },
+	"webdavPermissionError": { "message": "WebDAV-tilgang ble ikke gitt. Gi tilgang til alle nettsteder, og prøv igjen." },
 	"exportHighlights": {
 		"message": "Eksporter uthevinger"
 	},

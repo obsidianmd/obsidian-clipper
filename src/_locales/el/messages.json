@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Εξαγωγή όλων των ρυθμίσεων συμπεριλαμβανομένων των προτύπων και των ιδιοτήτων"
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL αρχείου WebDAV" },
+	"webdavUrlDescription": { "message": "Πλήρες URL του αρχείου, συμπεριλαμβανομένου του ονόματος (π.χ. https://example.com/dav/clipper.json). Ο γονικός φάκελος πρέπει να υπάρχει ήδη." },
+	"webdavUsername": { "message": "Όνομα χρήστη" },
+	"webdavPassword": { "message": "Κωδικός πρόσβασης" },
+	"webdavCredentialsDescription": { "message": "Προαιρετικό. Αποθηκεύεται μόνο σε αυτή τη συσκευή και αποστέλλεται μόνο στο WebDAV URL παραπάνω." },
+	"webdavIncludeApiKeys": { "message": "Συμπερίληψη κλειδιών API" },
+	"webdavIncludeApiKeysDescription": { "message": "Όταν είναι απενεργοποιημένο, τα κλειδιά API αφαιρούνται από την αποστολή. Όταν είναι ενεργοποιημένο, συμπεριλαμβάνονται ως απλό κείμενο." },
+	"webdavExport": { "message": "Εξαγωγή σε WebDAV" },
+	"webdavExportDescription": { "message": "Ανεβάζει το ίδιο JSON με το «Εξαγωγή όλων των ρυθμίσεων» στο URL παραπάνω· τα υπάρχοντα αρχεία αντικαθίστανται. Οι ρυθμίσεις WebDAV παραμένουν σε αυτή τη συσκευή." },
+	"webdavExporting": { "message": "Εξαγωγή σε WebDAV..." },
+	"webdavExportSuccess": { "message": "Εξήχθη σε WebDAV." },
+	"webdavInvalidUrl": { "message": "Εισαγάγετε έγκυρο URL http:// ή https://." },
+	"webdavAuthError": { "message": "Η επαλήθευση WebDAV απέτυχε. Ελέγξτε το όνομα χρήστη και τον κωδικό πρόσβασης." },
+	"webdavPathError": { "message": "Το αρχείο ή ο φάκελος δεν βρέθηκε στον διακομιστή WebDAV. Ελέγξτε το URL· ο γονικός φάκελος πρέπει να υπάρχει ήδη." },
+	"webdavHttpError": { "message": "Η εξαγωγή WebDAV απέτυχε με σφάλμα HTTP." },
+	"webdavNetworkError": { "message": "Δεν ήταν δυνατή η σύνδεση με τον διακομιστή WebDAV." },
+	"webdavPermissionError": { "message": "Δεν παραχωρήθηκε πρόσβαση WebDAV. Επιτρέψτε την πρόσβαση σε όλους τους ιστότοπους και δοκιμάστε ξανά." },
 	"exportHighlights": {
 		"message": "Εξαγωγή επισημάνσεων"
 	},

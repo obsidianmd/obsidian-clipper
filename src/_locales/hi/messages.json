@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Templates aur properties sahit sabhi settings export karein."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV फ़ाइल URL" },
+	"webdavUrlDescription": { "message": "फ़ाइल का पूरा URL, उसके नाम सहित (उदाहरण के लिए https://example.com/dav/clipper.json)। पैरेंट फ़ोल्डर पहले से मौजूद होना चाहिए।" },
+	"webdavUsername": { "message": "उपयोगकर्ता नाम" },
+	"webdavPassword": { "message": "पासवर्ड" },
+	"webdavCredentialsDescription": { "message": "वैकल्पिक। केवल इस डिवाइस पर संग्रहीत होता है और केवल ऊपर दिए गए WebDAV URL पर भेजा जाता है।" },
+	"webdavIncludeApiKeys": { "message": "API कुंजियाँ शामिल करें" },
+	"webdavIncludeApiKeysDescription": { "message": "बंद होने पर API कुंजियाँ अपलोड से हटा दी जाती हैं। चालू होने पर उन्हें सादे पाठ के रूप में शामिल किया जाता है।" },
+	"webdavExport": { "message": "WebDAV पर निर्यात करें" },
+	"webdavExportDescription": { "message": "\"सभी सेटिंग निर्यात करें\" जैसा ही JSON ऊपर दिए गए URL पर अपलोड करता है; मौजूदा फ़ाइलें अधिलेखित हो जाती हैं। WebDAV सेटिंग इसी डिवाइस पर रहती हैं।" },
+	"webdavExporting": { "message": "WebDAV पर निर्यात हो रहा है..." },
+	"webdavExportSuccess": { "message": "WebDAV पर निर्यात किया गया।" },
+	"webdavInvalidUrl": { "message": "कोई मान्य http:// या https:// URL दर्ज करें।" },
+	"webdavAuthError": { "message": "WebDAV प्रमाणीकरण विफल रहा। उपयोगकर्ता नाम और पासवर्ड जाँचें।" },
+	"webdavPathError": { "message": "WebDAV सर्वर पर फ़ाइल या फ़ोल्डर नहीं मिला। URL जाँचें; पैरेंट फ़ोल्डर पहले से मौजूद होना चाहिए।" },
+	"webdavHttpError": { "message": "HTTP त्रुटि के कारण WebDAV निर्यात विफल रहा।" },
+	"webdavNetworkError": { "message": "WebDAV सर्वर तक नहीं पहुँचा जा सका।" },
+	"webdavPermissionError": { "message": "WebDAV एक्सेस नहीं दिया गया। सभी साइटों के लिए एक्सेस की अनुमति दें और फिर से कोशिश करें।" },
 	"exportHighlights": {
 		"message": "Highlights export karein"
 	},

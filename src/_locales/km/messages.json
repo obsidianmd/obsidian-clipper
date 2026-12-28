@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "នាំចេញការកំណត់ទាំងអស់ រួមទាំងគំរូ និងលក្ខណៈសម្បត្តិ។"
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "URL ឯកសារ WebDAV" },
+	"webdavUrlDescription": { "message": "URL ពេញលេញនៃឯកសារ រួមទាំងឈ្មោះរបស់វា (ឧទាហរណ៍ https://example.com/dav/clipper.json)។ ថតឯកសារមេ ត្រូវតែមានរួចហើយ។" },
+	"webdavUsername": { "message": "ឈ្មោះអ្នកប្រើប្រាស់" },
+	"webdavPassword": { "message": "ពាក្យសម្ងាត់" },
+	"webdavCredentialsDescription": { "message": "ស្រេចចិត្ត។ រក្សាទុកនៅក្នុងឧបករណ៍នេះតែប៉ុណ្ណោះ និងផ្ញើទៅ URL របស់ WebDAV ខាងលើតែប៉ុណ្ណោះ។" },
+	"webdavIncludeApiKeys": { "message": "រួមបញ្ចូលកូនសោ API" },
+	"webdavIncludeApiKeysDescription": { "message": "ពេលបិទ កូនសោ API នឹងត្រូវយកចេញពីការផ្ទុកឡើង។ ពេលបើក វានឹងត្រូវរួមបញ្ចូលជាអត្ថបទធម្មតា។" },
+	"webdavExport": { "message": "នាំចេញទៅ WebDAV" },
+	"webdavExportDescription": { "message": "ផ្ទុកឡើង JSON ដូច \"នាំចេញការកំណត់ទាំងអស់\" ទៅ URL ខាងលើ; ឯកសារដែលមានស្រាប់នឹងត្រូវសរសេរជាន់ឡើងវិញ។ ការកំណត់ WebDAV នៅតែនៅក្នុងឧបករណ៍នេះ។" },
+	"webdavExporting": { "message": "កំពុងនាំចេញទៅ WebDAV..." },
+	"webdavExportSuccess": { "message": "បាននាំចេញទៅ WebDAV។" },
+	"webdavInvalidUrl": { "message": "សូមបញ្ចូល URL ត្រឹមត្រូវមួយដែលជា http:// ឬ https://។" },
+	"webdavAuthError": { "message": "ការផ្ទៀងផ្ទាត់ WebDAV បានបរាជ័យ។ សូមពិនិត្យឈ្មោះអ្នកប្រើប្រាស់ និងពាក្យសម្ងាត់។" },
+	"webdavPathError": { "message": "រកមិនឃើញឯកសារ ឬថតឯកសារលើម៉ាស៊ីនបម្រើ WebDAV។ សូមពិនិត្យ URL; ថតឯកសារមេ ត្រូវតែមានរួចហើយ។" },
+	"webdavHttpError": { "message": "ការនាំចេញ WebDAV បានបរាជ័យដោយសារកំហុស HTTP។" },
+	"webdavNetworkError": { "message": "មិនអាចទាក់ទងម៉ាស៊ីនបម្រើ WebDAV បានទេ។" },
+	"webdavPermissionError": { "message": "មិនបានផ្តល់សិទ្ធិចូល WebDAV។ សូមអនុញ្ញាតការចូលទៅគ្រប់គេហទំព័រ រួចព្យាយាមម្តងទៀត។" },
 	"exportHighlights": {
 		"message": "នាំចេញការរំលេច"
 	},

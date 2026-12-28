@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "ייצא את כל ההגדרות כולל תבניות ומאפיינים"
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "כתובת URL של קובץ WebDAV" },
+	"webdavUrlDescription": { "message": "כתובת URL מלאה של הקובץ, כולל שמו (לדוגמה https://example.com/dav/clipper.json). תיקיית האב חייבת להיות קיימת מראש." },
+	"webdavUsername": { "message": "שם משתמש" },
+	"webdavPassword": { "message": "סיסמה" },
+	"webdavCredentialsDescription": { "message": "אופציונלי. נשמר במכשיר זה בלבד ונשלח לכתובת ה-URL של WebDAV לעיל בלבד." },
+	"webdavIncludeApiKeys": { "message": "כלול מפתחות API" },
+	"webdavIncludeApiKeysDescription": { "message": "כשכבוי, מפתחות API מוסרים מההעלאה. כשפעיל, הם נכללים כטקסט גלוי." },
+	"webdavExport": { "message": "ייצוא ל-WebDAV" },
+	"webdavExportDescription": { "message": "מעלה את אותו JSON כמו \"ייצוא כל ההגדרות\" לכתובת ה-URL לעיל; קבצים קיימים נדרסים. הגדרות WebDAV נשארות במכשיר זה." },
+	"webdavExporting": { "message": "מייצא ל-WebDAV..." },
+	"webdavExportSuccess": { "message": "יוצא ל-WebDAV." },
+	"webdavInvalidUrl": { "message": "הזן כתובת URL תקינה מסוג http:// או https://." },
+	"webdavAuthError": { "message": "אימות WebDAV נכשל. בדוק את שם המשתמש והסיסמה." },
+	"webdavPathError": { "message": "הקובץ או התיקייה לא נמצאו בשרת WebDAV. בדוק את כתובת ה-URL; תיקיית האב חייבת להיות קיימת מראש." },
+	"webdavHttpError": { "message": "ייצוא ל-WebDAV נכשל עקב שגיאת HTTP." },
+	"webdavNetworkError": { "message": "לא ניתן להתחבר לשרת WebDAV." },
+	"webdavPermissionError": { "message": "לא הוענקה גישת WebDAV. אפשר גישה לכל האתרים ונסה שוב." },
 	"exportHighlights": {
 		"message": "ייצא סימונים"
 	},

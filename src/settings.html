@@ -251,6 +251,58 @@
 									</div>
 								</div>
 							</div>
+							<div class="setting-group" id="webdav-settings">
+								<div class="setting-item setting-item-heading"><h3 data-i18n="webdav">WebDAV</h3></div>
+								<div class="setting-items">
+									<div class="setting-item setting-item-stacked webdav-field">
+										<div class="setting-item-info">
+											<label for="webdav-url" data-i18n="webdavUrl">WebDAV file URL</label>
+											<div class="setting-item-description" data-i18n="webdavUrlDescription">Full URL of the file, including its name (for example https://example.com/dav/clipper.json). The parent folder must already exist.</div>
+										</div>
+										<div class="setting-item-control">
+											<input type="url" id="webdav-url" placeholder="https://example.com/dav/clipper.json" autocomplete="off" spellcheck="false">
+										</div>
+									</div>
+									<div class="setting-item mod-horizontal">
+										<div class="setting-item-info">
+											<label for="webdav-username" data-i18n="webdavUsername">Username</label>
+											<div class="setting-item-description" data-i18n="webdavCredentialsDescription">Optional. Stored only on this device and sent only to the WebDAV URL above.</div>
+										</div>
+										<div class="setting-item-control">
+											<input type="text" id="webdav-username" autocomplete="off" spellcheck="false">
+										</div>
+									</div>
+									<div class="setting-item mod-horizontal">
+										<div class="setting-item-info">
+											<label for="webdav-password" data-i18n="webdavPassword">Password</label>
+										</div>
+										<div class="setting-item-control">
+											<input type="password" id="webdav-password" autocomplete="off">
+										</div>
+									</div>
+									<div class="setting-item mod-horizontal mod-toggle">
+										<div class="setting-item-info">
+											<label for="webdav-include-api-keys" data-i18n="webdavIncludeApiKeys">Include API keys</label>
+											<div class="setting-item-description" data-i18n="webdavIncludeApiKeysDescription">When off, API keys are removed from the upload. When on, they are included in plain text.</div>
+										</div>
+										<div class="setting-item-control">
+											<div class="checkbox-container">
+												<input type="checkbox" id="webdav-include-api-keys" checked>
+											</div>
+										</div>
+									</div>
+									<div class="setting-item mod-horizontal">
+										<div class="setting-item-info">
+											<label for="webdav-export-btn" data-i18n="webdavExport">Export to WebDAV</label>
+											<div class="setting-item-description" data-i18n="webdavExportDescription">Uploads the same JSON as "Export all settings" to the URL above; existing files are overwritten. WebDAV settings stay on this device.</div>
+											<div class="setting-item-description" id="webdav-export-status" role="status" aria-live="polite"></div>
+										</div>
+										<div class="setting-item-control">
+											<button type="button" id="webdav-export-btn" data-i18n="webdavExport">Export to WebDAV</button>
+										</div>
+									</div>
+								</div>
+							</div>
 						</form>
 					</div>
 

@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "همه تنظیمات را استخراج کنید حتی قالب‌ها و خواص."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "نشانی URL فایل WebDAV" },
+	"webdavUrlDescription": { "message": "نشانی URL کامل فایل، شامل نام آن (مثلاً https://example.com/dav/clipper.json). پوشهٔ والد باید از قبل موجود باشد." },
+	"webdavUsername": { "message": "نام کاربری" },
+	"webdavPassword": { "message": "گذرواژه" },
+	"webdavCredentialsDescription": { "message": "اختیاری. فقط روی این دستگاه ذخیره می‌شود و فقط به نشانی WebDAV بالا فرستاده می‌شود." },
+	"webdavIncludeApiKeys": { "message": "شامل کلیدهای API" },
+	"webdavIncludeApiKeysDescription": { "message": "در حالت خاموش، کلیدهای API از بارگذاری حذف می‌شوند. در حالت روشن، به‌صورت متن ساده گنجانده می‌شوند." },
+	"webdavExport": { "message": "برون‌بری به WebDAV" },
+	"webdavExportDescription": { "message": "همان JSON «برون‌بری همهٔ تنظیمات» را به نشانی بالا بارگذاری می‌کند؛ فایل‌های موجود بازنویسی می‌شوند. تنظیمات WebDAV روی همین دستگاه می‌ماند." },
+	"webdavExporting": { "message": "در حال برون‌بری به WebDAV..." },
+	"webdavExportSuccess": { "message": "به WebDAV برون‌بری شد." },
+	"webdavInvalidUrl": { "message": "یک نشانی http:// یا https:// معتبر وارد کنید." },
+	"webdavAuthError": { "message": "احراز هویت WebDAV ناموفق بود. نام کاربری و گذرواژه را بررسی کنید." },
+	"webdavPathError": { "message": "فایل یا پوشه در سرور WebDAV پیدا نشد. نشانی را بررسی کنید؛ پوشهٔ والد باید از قبل موجود باشد." },
+	"webdavHttpError": { "message": "برون‌بری WebDAV با خطای HTTP ناموفق بود." },
+	"webdavNetworkError": { "message": "اتصال به سرور WebDAV برقرار نشد." },
+	"webdavPermissionError": { "message": "دسترسی WebDAV داده نشد. اجازهٔ دسترسی به همهٔ سایت‌ها را بدهید و دوباره تلاش کنید." },
 	"exportHighlights": {
 		"message": "جملات روشن را استخراج کن "
 	},

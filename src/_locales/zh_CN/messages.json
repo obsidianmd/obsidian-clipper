@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "导出包括模板和属性在内的所有设置。"
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV 文件 URL" },
+	"webdavUrlDescription": { "message": "文件的完整 URL，需包含文件名（例如 https://example.com/dav/clipper.json）。父目录必须已存在。" },
+	"webdavUsername": { "message": "用户名" },
+	"webdavPassword": { "message": "密码" },
+	"webdavCredentialsDescription": { "message": "可选。仅保存在本机，并只会发送到上面的 WebDAV URL。" },
+	"webdavIncludeApiKeys": { "message": "包含 API Key" },
+	"webdavIncludeApiKeysDescription": { "message": "关闭时移除上传内容中的 API Key；开启时以明文包含。" },
+	"webdavExport": { "message": "导出到 WebDAV" },
+	"webdavExportDescription": { "message": "上传与「导出所有设置」相同的 JSON；同名文件会被覆盖。WebDAV 设置不会随导出上传。" },
+	"webdavExporting": { "message": "正在导出到 WebDAV…" },
+	"webdavExportSuccess": { "message": "已导出到 WebDAV。" },
+	"webdavInvalidUrl": { "message": "请输入有效的 http:// 或 https:// URL。" },
+	"webdavAuthError": { "message": "WebDAV 认证失败，请检查用户名和密码。" },
+	"webdavPathError": { "message": "WebDAV 服务器上找不到文件或目录，请检查 URL；父目录必须已存在。" },
+	"webdavHttpError": { "message": "WebDAV 导出失败（HTTP 错误）。" },
+	"webdavNetworkError": { "message": "无法连接 WebDAV 服务器。" },
+	"webdavPermissionError": { "message": "未获得 WebDAV 访问权限，请允许访问所有站点后重试。" },
 	"exportHighlights": {
 		"message": "导出高亮"
 	},

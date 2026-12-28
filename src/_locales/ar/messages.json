@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "تصدير جميع الإعدادات بما في ذلك القوالب والخصائص."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "عنوان URL لملف WebDAV" },
+	"webdavUrlDescription": { "message": "عنوان URL الكامل للملف، بما في ذلك اسمه (مثال: https://example.com/dav/clipper.json). يجب أن يكون المجلد الأصلي موجودًا بالفعل." },
+	"webdavUsername": { "message": "اسم المستخدم" },
+	"webdavPassword": { "message": "كلمة المرور" },
+	"webdavCredentialsDescription": { "message": "اختياري. يُخزَّن على هذا الجهاز فقط ويُرسَل إلى عنوان URL الخاص بـ WebDAV أعلاه فقط." },
+	"webdavIncludeApiKeys": { "message": "تضمين مفاتيح API" },
+	"webdavIncludeApiKeysDescription": { "message": "عند إيقاف التشغيل تُزال مفاتيح API من التحميل. وعند تشغيله تُضمَّن كنص واضح." },
+	"webdavExport": { "message": "التصدير إلى WebDAV" },
+	"webdavExportDescription": { "message": "يحمّل نفس ملف JSON الذي يصدّره \"تصدير كل الإعدادات\" إلى عنوان URL أعلاه؛ وتُستبدل الملفات الموجودة. تبقى إعدادات WebDAV على هذا الجهاز." },
+	"webdavExporting": { "message": "جارٍ التصدير إلى WebDAV..." },
+	"webdavExportSuccess": { "message": "تم التصدير إلى WebDAV." },
+	"webdavInvalidUrl": { "message": "أدخل عنوان URL صالحًا يبدأ بـ http:// أو https://." },
+	"webdavAuthError": { "message": "فشلت مصادقة WebDAV. تحقق من اسم المستخدم وكلمة المرور." },
+	"webdavPathError": { "message": "لم يتم العثور على الملف أو المجلد على خادم WebDAV. تحقق من عنوان URL؛ يجب أن يكون المجلد الأصلي موجودًا بالفعل." },
+	"webdavHttpError": { "message": "فشل التصدير إلى WebDAV بسبب خطأ HTTP." },
+	"webdavNetworkError": { "message": "تعذر الوصول إلى خادم WebDAV." },
+	"webdavPermissionError": { "message": "لم يتم منح صلاحية WebDAV. اسمح بالوصول إلى جميع المواقع ثم حاول مجددًا." },
 	"exportHighlights": {
 		"message": "تصدير التظليلات"
 	},

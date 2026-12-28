@@ -532,6 +532,14 @@ label {
 	margin-top: 0;
 }
 
+#webdav-settings {
+	.webdav-field {
+		.setting-item-control {
+			width: 100%;
+		}
+	}
+}
+
 #reader-theme-dark-section {
 	margin-top: -0.75rem;
 }

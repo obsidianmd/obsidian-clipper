@@ -262,6 +262,24 @@
 	"exportAllSettingsDescription": {
 		"message": "Export all settings including templates and properties."
 	},
+	"webdav": { "message": "WebDAV" },
+	"webdavUrl": { "message": "WebDAV file URL" },
+	"webdavUrlDescription": { "message": "Full URL of the file, including its name (for example https://example.com/dav/clipper.json). The parent folder must already exist." },
+	"webdavUsername": { "message": "Username" },
+	"webdavPassword": { "message": "Password" },
+	"webdavCredentialsDescription": { "message": "Optional. Stored only on this device and sent only to the WebDAV URL above." },
+	"webdavIncludeApiKeys": { "message": "Include API keys" },
+	"webdavIncludeApiKeysDescription": { "message": "When off, API keys are removed from the upload. When on, they are included in plain text." },
+	"webdavExport": { "message": "Export to WebDAV" },
+	"webdavExportDescription": { "message": "Uploads the same JSON as \"Export all settings\" to the URL above; existing files are overwritten. WebDAV settings stay on this device." },
+	"webdavExporting": { "message": "Exporting to WebDAV..." },
+	"webdavExportSuccess": { "message": "Exported to WebDAV." },
+	"webdavInvalidUrl": { "message": "Enter a valid http:// or https:// URL." },
+	"webdavAuthError": { "message": "WebDAV authentication failed. Check the username and password." },
+	"webdavPathError": { "message": "The file or folder was not found on the WebDAV server. Check the URL; the parent folder must already exist." },
+	"webdavHttpError": { "message": "WebDAV export failed with an HTTP error." },
+	"webdavNetworkError": { "message": "Could not reach the WebDAV server." },
+	"webdavPermissionError": { "message": "WebDAV access was not granted. Allow access for all sites and try again." },
 	"exportHighlights": {
 		"message": "Export highlights"
 	},
