@@ -2,6 +2,7 @@ import { describe, test, expect } from 'vitest';
 import {
 	buildVariables,
 	BuildVariablesParams,
+	formatPropertyValue,
 	generateFrontmatter,
 	extractContentBySelector,
 	addSchemaOrgDataToVariables,
@@ -340,6 +341,25 @@ describe('generateFrontmatter', () => {
 			{ price: 'number' }
 		);
 		expect(result).toContain('price: 19.99');
+	});
+
+	test.each([
+		['1e3', '1000'],
+		['-2.5E-3', '-0.0025'],
+		['0.0000001', '1e-7'],
+		['1e+21', '1e+21'],
+		['EUR 19.99', '19.99'],
+		['0', '0'],
+	])('preserves the value of %s when formatting and writing a number property', (input, expected) => {
+		const value = formatPropertyValue(input, 'number', input);
+		expect(value).toBe(expected);
+		const result = generateFrontmatter([{ name: 'amount', value }], { amount: 'number' });
+		expect(result).toBe(`---\namount: ${expected}\n---\n`);
+	});
+
+	test('leaves an overflowing number property empty', () => {
+		const result = generateFrontmatter([{ name: 'amount', value: '1e309' }], { amount: 'number' });
+		expect(result).toBe('---\namount:\n---\n');
 	});
 
 	test('handles checkbox type', () => {

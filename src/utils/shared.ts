@@ -138,6 +138,16 @@ export function addSchemaOrgDataToVariables(schemaData: any, variables: Record<s
 // Frontmatter generation
 // ---------------------------------------------------------------------------
 
+function parseNumberProperty(value: string): number | undefined {
+	// Keep the exponent in values like 1e-7, but ignore letters in prices like EUR 19.99.
+	const trimmed = value.trim();
+	const numericValue = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)e[+-]?\d+$/i.test(trimmed)
+		? trimmed
+		: trimmed.replace(/[^\d.-]/g, '');
+	const number = parseFloat(numericValue);
+	return Number.isFinite(number) ? number : undefined;
+}
+
 /**
  * Generate YAML frontmatter from compiled properties.
  * Property types are passed in as a map rather than read from browser storage.
@@ -185,8 +195,8 @@ export function generateFrontmatter(
 				break;
 			}
 			case 'number': {
-				const numericValue = property.value.replace(/[^\d.-]/g, '');
-				frontmatter += numericValue ? ` ${parseFloat(numericValue)}\n` : '\n';
+				const numericValue = parseNumberProperty(property.value);
+				frontmatter += numericValue !== undefined ? ` ${numericValue}\n` : '\n';
 				break;
 			}
 			case 'checkbox': {
@@ -225,10 +235,8 @@ export function generateFrontmatter(
  */
 export function formatPropertyValue(value: string, type: string, templateValue: string): string {
 	switch (type) {
-		case 'number': {
-			const numericValue = value.replace(/[^\d.-]/g, '');
-			return numericValue ? parseFloat(numericValue).toString() : value;
-		}
+		case 'number':
+			return parseNumberProperty(value)?.toString() ?? value;
 		case 'checkbox':
 			return (value.toLowerCase() === 'true' || value === '1').toString();
 		case 'date':
