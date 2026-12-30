@@ -138,13 +138,47 @@ export function addSchemaOrgDataToVariables(schemaData: any, variables: Record<s
 // Frontmatter generation
 // ---------------------------------------------------------------------------
 
+const scientificNumberStart = new RegExp(
+	/^(?:\p{L}+:\s*(?=\p{Sc}))?~?\s*([+-]?)\s*/.source +
+	/(?:[A-Z]{3}(?=\s|\p{Sc})\s*)?(?:(?:\p{L}{1,4}\.\s|S\/\.?|\p{Sc}+)\s*)?/.source +
+	/([+-]?)\s*([\d.,]+(?:[ _\u00a0\u202f]\d{3})*)[eE]/.source,
+	'u',
+);
+const scientificExponent = /^[+-]?\d+/;
+const unitPart = /[\p{L}\p{Sc}%‰°℃℉][\p{L}\p{Sc}%‰°℃℉]*(?:\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+|\^[+-]?\d+)?\.?/u;
+const scientificUnit = new RegExp(
+	/^(?:\/\s*)?/.source + unitPart.source +
+	'(?:' + /(?:\s*[\/·×*]\s*|\s+)/.source + unitPart.source + ')*$',
+	'u',
+);
+const groupedMantissa = /^\d{1,3}([, _\u00a0\u202f])\d{3}(?:\1\d{3})*(?:\.\d*)?$/;
+const decimalMantissa = /^(?:\d+(?:[.,]\d*)?|\.\d+)$/;
+
 function parseNumberProperty(value: string): number | undefined {
-	// Keep the exponent in values like 1e-7, but ignore letters in prices like EUR 19.99.
 	const trimmed = value.trim();
-	const numericValue = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)e[+-]?\d+$/i.test(trimmed)
-		? trimmed
-		: trimmed.replace(/[^\d.-]/g, '');
-	const number = parseFloat(numericValue);
+	const start = trimmed.match(scientificNumberStart);
+	if (!start) {
+		const number = parseFloat(trimmed.replace(/[^\d.-]/g, ''));
+		return Number.isFinite(number) ? number : undefined;
+	}
+
+	const [prefix, leadingSign, trailingSign, mantissa] = start;
+	const remainder = trimmed.slice(prefix.length);
+	const exponent = remainder.match(scientificExponent)?.[0];
+	if (!exponent || (leadingSign && trailingSign)) return undefined;
+
+	const unit = remainder.slice(exponent.length).trim();
+	// A second exponent or a second quantity is not a unit.
+	if (unit && (/^[eE](?:$|[+\-\d\s])/.test(unit) || !scientificUnit.test(unit))) return undefined;
+
+	// Preserve the existing interpretation of a three-digit comma group.
+	const grouped = groupedMantissa.test(mantissa);
+	const decimal = grouped
+		? mantissa.replace(/[, _\u00a0\u202f]/g, '')
+		: mantissa.replace(',', '.');
+	if (!decimalMantissa.test(mantissa) && !grouped) return undefined;
+
+	const number = Number(`${leadingSign || trailingSign}${decimal}e${exponent}`);
 	return Number.isFinite(number) ? number : undefined;
 }
 
