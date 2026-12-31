@@ -139,9 +139,10 @@ export function addSchemaOrgDataToVariables(schemaData: any, variables: Record<s
 // ---------------------------------------------------------------------------
 
 const scientificNumberStart = new RegExp(
-	/^(?:\p{L}+:\s*(?=\p{Sc}))?~?\s*([+-]?)\s*/.source +
-	/(?:[A-Z]{3}(?=\s|\p{Sc})\s*)?(?:(?:\p{L}{1,4}\.\s|S\/\.?|\p{Sc}+)\s*)?/.source +
-	/([+-]?)\s*([\d.,]+(?:[ _\u00a0\u202f]\d{3})*)[eE]/.source,
+	/^(?:\p{L}+:\s*(?=\p{Sc}))?~?\s*([+-]?)\s*/u.source +
+	/(?:[A-Z]{3}(?=\s|\p{Sc})\s*)?(?:(?:\p{L}{1,4}\.\s|S\/\.?|\p{Sc}+)\s*)?/u.source +
+	// Keep attached units and currency codes like "2em" and "19EUR" on the ordinary number path.
+	/([+-]?)\s*([\d.,]+(?:[ _\u00a0\u202f]\d{3})*)[eE](?!\p{L})/u.source,
 	'u',
 );
 const scientificExponent = /^[+-]?\d+/;
