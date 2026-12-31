@@ -138,6 +138,51 @@ export function addSchemaOrgDataToVariables(schemaData: any, variables: Record<s
 // Frontmatter generation
 // ---------------------------------------------------------------------------
 
+const scientificNumberStart = new RegExp(
+	/^(?:\p{L}+:\s*(?=\p{Sc}))?~?\s*([+-]?)\s*/u.source +
+	/(?:[A-Z]{3}(?=\s|\p{Sc})\s*)?(?:(?:\p{L}{1,4}\.\s|S\/\.?|\p{Sc}+)\s*)?/u.source +
+	// Keep attached units and currency codes like "2em" and "19EUR" on the ordinary number path.
+	/([+-]?)\s*([\d.,]+(?:[ _\u00a0\u202f]\d{3})*)[eE](?!\p{L})/u.source,
+	'u',
+);
+const scientificExponent = /^[+-]?\d+/;
+const unitPart = /[\p{L}\p{Sc}%‰°℃℉][\p{L}\p{Sc}%‰°℃℉]*(?:\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+|\^[+-]?\d+)?\.?/u;
+const scientificUnit = new RegExp(
+	/^(?:\/\s*)?/.source + unitPart.source +
+	'(?:' + /(?:\s*[\/·×*]\s*|\s+)/.source + unitPart.source + ')*$',
+	'u',
+);
+const groupedMantissa = /^\d{1,3}([, _\u00a0\u202f])\d{3}(?:\1\d{3})*(?:\.\d*)?$/;
+const decimalMantissa = /^(?:\d+(?:[.,]\d*)?|\.\d+)$/;
+
+function parseNumberProperty(value: string): number | undefined {
+	const trimmed = value.trim();
+	const start = trimmed.match(scientificNumberStart);
+	if (!start) {
+		const number = parseFloat(trimmed.replace(/[^\d.-]/g, ''));
+		return Number.isFinite(number) ? number : undefined;
+	}
+
+	const [prefix, leadingSign, trailingSign, mantissa] = start;
+	const remainder = trimmed.slice(prefix.length);
+	const exponent = remainder.match(scientificExponent)?.[0];
+	if (!exponent || (leadingSign && trailingSign)) return undefined;
+
+	const unit = remainder.slice(exponent.length).trim();
+	// A second exponent or a second quantity is not a unit.
+	if (unit && (/^[eE](?:$|[+\-\d\s])/.test(unit) || !scientificUnit.test(unit))) return undefined;
+
+	// Preserve the existing interpretation of a three-digit comma group.
+	const grouped = groupedMantissa.test(mantissa);
+	const decimal = grouped
+		? mantissa.replace(/[, _\u00a0\u202f]/g, '')
+		: mantissa.replace(',', '.');
+	if (!decimalMantissa.test(mantissa) && !grouped) return undefined;
+
+	const number = Number(`${leadingSign || trailingSign}${decimal}e${exponent}`);
+	return Number.isFinite(number) ? number : undefined;
+}
+
 /**
  * Generate YAML frontmatter from compiled properties.
  * Property types are passed in as a map rather than read from browser storage.
@@ -185,8 +230,8 @@ export function generateFrontmatter(
 				break;
 			}
 			case 'number': {
-				const numericValue = property.value.replace(/[^\d.-]/g, '');
-				frontmatter += numericValue ? ` ${parseFloat(numericValue)}\n` : '\n';
+				const numericValue = parseNumberProperty(property.value);
+				frontmatter += numericValue !== undefined ? ` ${numericValue}\n` : '\n';
 				break;
 			}
 			case 'checkbox': {
@@ -225,10 +270,8 @@ export function generateFrontmatter(
  */
 export function formatPropertyValue(value: string, type: string, templateValue: string): string {
 	switch (type) {
-		case 'number': {
-			const numericValue = value.replace(/[^\d.-]/g, '');
-			return numericValue ? parseFloat(numericValue).toString() : value;
-		}
+		case 'number':
+			return parseNumberProperty(value)?.toString() ?? value;
 		case 'checkbox':
 			return (value.toLowerCase() === 'true' || value === '1').toString();
 		case 'date':

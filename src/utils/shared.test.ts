@@ -2,6 +2,7 @@ import { describe, test, expect } from 'vitest';
 import {
 	buildVariables,
 	BuildVariablesParams,
+	formatPropertyValue,
 	generateFrontmatter,
 	extractContentBySelector,
 	addSchemaOrgDataToVariables,
@@ -340,6 +341,93 @@ describe('generateFrontmatter', () => {
 			{ price: 'number' }
 		);
 		expect(result).toContain('price: 19.99');
+	});
+
+	test.each([
+		['1e3', '1000'],
+		['-2.5E-3', '-0.0025'],
+		['0.0000001', '1e-7'],
+		['1e+21', '1e+21'],
+		['EUR 19.99', '19.99'],
+		['19EUR', '19'],
+		['2em', '2'],
+		['1.5eV', '1.5'],
+		['$1e-7', '1e-7'],
+		['EUR 1e3', '1000'],
+		['1e3 USD', '1000'],
+		['€-2.5E-3', '-0.0025'],
+		['-$2e3', '-2000'],
+		['1.5e+6 Hz', '1500000'],
+		['3e8 m/s2', '300000000'],
+		['5e-2%', '0.05'],
+		['1e3kg', '1000'],
+		['$1,000e3', '1000000'],
+		['Rs. 1e3', '1000'],
+		['SFr. 1.5e4', '15000'],
+		['S/ 1e3', '1000'],
+		['$ - 1e3', '-1000'],
+		['Price: $1e3', '1000'],
+		['~1e3', '1000'],
+		['3e8 m·s⁻¹', '300000000'],
+		['6.674e-11 m³·kg⁻¹·s⁻²', '6.674e-11'],
+		['1e3 kg×m/s²', '1000'],
+		['$1e3/mo', '1000'],
+		['1e-4/s', '0.0001'],
+		['1.5e2 ℃', '150'],
+		['5e-3‰', '0.005'],
+		['1.5e6 sq. km', '1500000'],
+		['1e-7 sec.', '1e-7'],
+		['€-2,5E-3', '-0.0025'],
+		['1,234e3 €', '1234000'],
+		['1_000e3', '1000000'],
+		['1 000e3', '1000000'],
+		['1\u202f000e3', '1000000'],
+		['0', '0'],
+	])('preserves the value of %s when formatting and writing a number property', (input, expected) => {
+		const value = formatPropertyValue(input, 'number', input);
+		expect(value).toBe(expected);
+		const result = generateFrontmatter([{ name: 'amount', value }], { amount: 'number' });
+		const expectedYaml = `---\namount: ${expected}\n---\n`;
+		expect(result).toBe(expectedYaml);
+		expect(generateFrontmatter([{ name: 'amount', value: input }], { amount: 'number' })).toBe(expectedYaml);
+	});
+
+	test.each(['1e309', '$1e309', '-1e309 kg'])('leaves overflowing %s empty in YAML', (input) => {
+		const value = formatPropertyValue(input, 'number', input);
+		expect(value).toBe(input);
+		expect(generateFrontmatter([{ name: 'amount', value }], { amount: 'number' })).toBe('---\namount:\n---\n');
+	});
+
+	test.each([
+		['0x1e3', '13'],
+		['dead1e3beef', '13'],
+		['b2e309', '2309'],
+		['Issue 1e-2024', '1'],
+		['e-1e3', '-13'],
+		['v1e3', '13'],
+	])('keeps the legacy fallback for %s without matching a partial exponent', (input, expected) => {
+		expect(formatPropertyValue(input, 'number', input)).toBe(expected);
+	});
+
+	test.each([
+		'1e',
+		'1e+',
+		'1.2.3e4',
+		'20e-21e siècle',
+		'1e2e-',
+		'1e2e+',
+		'1e2e',
+		'1e2 e-7',
+		'1e3 USD 2e4 USD',
+		'$1e3 USD + $500 USD',
+		'1.5e3 x 10',
+		'1e-3 to 1e-2 m',
+		'1e-3 - 1e-2 m',
+		'+ $-2e3',
+	])('leaves ambiguous scientific input %s empty in YAML', (input) => {
+		const value = formatPropertyValue(input, 'number', input);
+		expect(value).toBe(input);
+		expect(generateFrontmatter([{ name: 'amount', value }], { amount: 'number' })).toBe('---\namount:\n---\n');
 	});
 
 	test('handles checkbox type', () => {
