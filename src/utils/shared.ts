@@ -149,7 +149,10 @@ export function generateFrontmatter(
 	let frontmatter = '---\n';
 	for (const property of properties) {
 		const trimmedName = property.name.trim();
-		const needsQuotes = /[:\s\{\}\[\],&*#?|<>=!%@\\-]/.test(trimmedName)
+		const needsQuotes = trimmedName === ''
+			|| property.name !== trimmedName
+			|| /[\r\n\t:\{\}\[\],&*#?|<>=!%@\\"'`]/.test(trimmedName)
+			|| /^-(?:\s|$)/.test(trimmedName)
 			|| /^\d/.test(trimmedName)
 			|| /^(true|false|null|yes|no|on|off)$/i.test(trimmedName);
 		const propertyKey = needsQuotes
