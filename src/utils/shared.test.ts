@@ -270,11 +270,28 @@ describe('generateFrontmatter', () => {
 		expect(generateFrontmatter([])).toBe('');
 	});
 
-	test('quotes property names with special characters', () => {
+	test('does not quote property names with hyphens or internal spaces', () => {
 		const result = generateFrontmatter([
-			{ name: 'my-property', value: 'val' },
+			{ name: 'test property 0', value: 'spaced key' },
+			{ name: 'test-property-1', value: 'kebab case key' },
+			{ name: 'string_test-property_4', value: 'hybrid case key' },
 		]);
-		expect(result).toContain('"my-property":');
+		expect(result).toContain('\ntest property 0: "spaced key"\n');
+		expect(result).toContain('\ntest-property-1: "kebab case key"\n');
+		expect(result).toContain('\nstring_test-property_4: "hybrid case key"\n');
+	});
+
+	test('quotes property names with YAML special characters or leading dash', () => {
+		const result = generateFrontmatter([
+			{ name: 'my:property', value: 'val' },
+			{ name: 'key #1', value: 'val' },
+			{ name: '- item', value: 'val' },
+			{ name: ' padded ', value: 'val' },
+		]);
+		expect(result).toContain('"my:property":');
+		expect(result).toContain('"key #1":');
+		expect(result).toContain('"- item":');
+		expect(result).toContain('" padded ":');
 	});
 
 	test('quotes property names starting with digits', () => {
